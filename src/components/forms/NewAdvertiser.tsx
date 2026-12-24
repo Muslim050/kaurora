@@ -203,7 +203,7 @@ function AdvertiserFields({
                 className="peer sr-only"
               />
               <span
-                className="block h-8 w-8 ring-offset-2 transition-shadow peer-checked:ring-2 peer-checked:ring-ink peer-focus-visible:ring-2 peer-focus-visible:ring-indigo-500"
+                className="block h-8 w-8 ring-offset-2 ring-offset-surface transition-shadow peer-checked:ring-2 peer-checked:ring-ink peer-focus-visible:ring-2 peer-focus-visible:ring-indigo-500"
                 style={{ background: c.value }}
               />
             </label>

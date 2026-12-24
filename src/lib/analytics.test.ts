@@ -8,6 +8,7 @@ import {
   formatHours,
   networkOverview,
   networkState,
+  wholeMinutes,
   periodRows,
   percent,
   type NetScreen,
@@ -198,6 +199,8 @@ test('активные кампании: бренды с роликами в э�
   assert.equal(count([...videos, later]), 1)
   // Только на отключённом экране — не в эфире.
   assert.equal(count([video(1, { screenIds: ['s3'] })]), 0)
+  // И только на экране без связи — тоже, как в «Контенте».
+  assert.equal(count([video(1, { screenIds: ['s2'] })]), 0)
 })
 
 test('события: выход в эфир только у наступившей даты', () => {
@@ -209,7 +212,11 @@ test('события: выход в эфир только у наступивш�
       { ...video(2, { placementDate: '2026-12-30' }), createdAt: at },
     ],
     today,
-  ).map((e) => `${e.kind}:${e.id}`)
+  ).map((e) => {
+    // Ролик не выходит раньше, чем его добавили.
+    if (e.kind === 'live') assert.deepEqual(e.at, at)
+    return `${e.kind}:${e.id}`
+  })
   assert.deepEqual(kinds.sort(), [
     'live:v1',
     'offline:s2',
@@ -226,4 +233,14 @@ test('ось графика: от нуля до круглого числа не
     const ticks = axisTicks(max)
     assert.ok(ticks[ticks.length - 1] >= max && ticks.length <= 6, String(max))
   }
+})
+
+test('минуты роликов складываются в минуты итога', () => {
+  // 10:30 + 11:20 + 10:15 = 32:05 — без выравнивания вышло бы 31.
+  const parts = [630, 680, 615]
+  const minutes = wholeMinutes(parts).map((s) => s / 60)
+  assert.deepEqual(minutes, [11, 11, 10])
+  assert.deepEqual(wholeMinutes([]), [])
+  assert.deepEqual(wholeMinutes([59]), [0])
+  assert.deepEqual(wholeMinutes([120, 60]), [120, 60])
 })

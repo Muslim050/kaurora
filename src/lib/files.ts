@@ -148,3 +148,12 @@ export const opensInline = (contentType: string) =>
   /^(application\/pdf|image\/(png|jpe?g|gif|webp|avif|heic)|video\/[\w.+-]+|text\/plain)(;|$)/i.test(
     contentType,
   )
+
+/**
+ * Ошибка загрузки словами для человека: свои сообщения сервера — по-русски,
+ * чужие (хранилище, сеть) — технические, вместо них общее.
+ */
+export const uploadErrorText = (err: unknown) =>
+  err instanceof Error && /[а-яё]/i.test(err.message)
+    ? err.message
+    : 'Не удалось загрузить файл. Проверьте связь и попробуйте ещё раз.'

@@ -92,8 +92,8 @@ export function OverviewView({
   const busy = percent(slots.booked, slots.total)
   const network = NETWORK[networkState(totals.online, totals.screens)]
   const labels = week.map((d) => formatDay(d.date).slice(0, 5))
-  // День без показов: подтверждать нечего, точку держим на нуле шкалы.
-  const rates = week.map((d) => percent(d.plays, d.planned) ?? 90)
+  // Ниже 90 % точку держим на краю шкалы, туда же — день без показов.
+  const rates = week.map((d) => Math.max(90, percent(d.plays, d.planned) ?? 90))
 
   return (
     <div className="space-y-4">
@@ -160,11 +160,15 @@ export function OverviewView({
                 {alerts > 0 && (
                   <Link
                     href="/screens?status=offline"
-                    title={`Экранов без связи: ${offline}, сорванных публикаций: ${deploy.failed}`}
-                    className="flex items-center gap-1.5 text-[13px] font-semibold text-danger underline-offset-2 hover:underline focus-ring"
+                    className="flex items-center gap-2 text-[13px] font-semibold text-danger underline-offset-2 hover:underline focus-ring"
                   >
                     <Bell size={17} aria-hidden="true" />
-                    Предупреждений: {alerts}
+                    <span>
+                      Предупреждений: {alerts}
+                      <span className="block text-xs font-normal text-ink-soft">
+                        без связи {offline}, сбоев публикации {deploy.failed}
+                      </span>
+                    </span>
                     <ChevronRight size={15} aria-hidden="true" />
                   </Link>
                 )}
@@ -356,12 +360,12 @@ export function OverviewView({
 
       <Panel title="Последние события" icon={History}>
         {events.length ? (
-          <Table>
+          <Table className="min-w-0 sm:min-w-[640px]">
             <thead>
               <tr>
                 <Th>Событие</Th>
-                <Th>Подробности</Th>
-                <Th>Время</Th>
+                <Th className="max-sm:hidden">Подробности</Th>
+                <Th className="max-sm:hidden">Время</Th>
                 <Th>Статус</Th>
               </tr>
             </thead>
@@ -378,13 +382,22 @@ export function OverviewView({
                           className={cn('shrink-0', color)}
                           aria-hidden="true"
                         />
-                        {title}
+                        <span className="min-w-0">
+                          {title}
+                          {/* На телефоне подробности и время — под событием. */}
+                          <span className="block text-xs font-normal text-ink-soft [overflow-wrap:anywhere] sm:hidden">
+                            {e.details}
+                            <span className="block text-ink-muted tnum">
+                              {formatMoment(e.at)}
+                            </span>
+                          </span>
+                        </span>
                       </span>
                     </Td>
-                    <Td className="py-3 align-middle [overflow-wrap:anywhere]">
+                    <Td className="py-3 align-middle [overflow-wrap:anywhere] max-sm:hidden">
                       {e.details}
                     </Td>
-                    <Td className="whitespace-nowrap py-3 align-middle tnum">
+                    <Td className="whitespace-nowrap py-3 align-middle tnum max-sm:hidden">
                       {formatMoment(e.at)}
                     </Td>
                     <Td className="py-3 align-middle">

@@ -168,8 +168,9 @@ function DrawerForm({
   return (
     <form ref={formRef} onSubmit={submit} noValidate className="space-y-5">
       {children(state)}
-      {/* Низ формы прилипает к краю панели: «Сохранить» видно всегда. */}
-      <div className="sticky bottom-0 z-20 -mx-4 -mb-5 space-y-3 border-t border-line bg-surface px-4 py-4 sm:-mx-6 sm:px-6">
+      {/* Низ формы прилипает к краю окна: «Сохранить» видно всегда. Минус —
+          на отступ окна снизу, иначе под кнопками просвечивали бы поля. */}
+      <div className="sticky -bottom-5 z-20 -mx-4 -mb-5 space-y-3 border-t border-line bg-surface px-4 py-4 sm:-mx-6 sm:px-6">
         {waitUpload && (
           <FormError tone="warning">
             Дождитесь окончания загрузки файла.

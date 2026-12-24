@@ -10,6 +10,7 @@ import {
   formatBytes,
   isVideo,
   type AttachedFile,
+  uploadErrorText,
   type FileFolder,
 } from '@/lib/files'
 import { Progress } from './Progress'
@@ -85,13 +86,7 @@ export function MediaUpload({
             },
           ]),
         )
-        .catch((err) =>
-          setError(
-            err instanceof Error && err.message
-              ? err.message
-              : `Не удалось загрузить «${file.name}»`,
-          ),
-        )
+        .catch((err) => setError(uploadErrorText(err)))
         .finally(() => setPending((p) => p.filter((x) => x.key !== key)))
     }
   }

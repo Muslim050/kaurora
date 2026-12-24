@@ -10,6 +10,7 @@ import {
   fileHref,
   formatBytes,
   type AttachedFile,
+  uploadErrorText,
   type FileFolder,
 } from '@/lib/files'
 import { useField } from './Field'
@@ -111,11 +112,7 @@ export function FileDrop({
       })
     } catch (err) {
       if (!controller.signal.aborted) {
-        setError(
-          err instanceof Error && err.message
-            ? err.message
-            : 'Не удалось загрузить файл',
-        )
+        setError(uploadErrorText(err))
       }
     } finally {
       setProgress(null)

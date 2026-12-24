@@ -10,19 +10,18 @@ import { cn } from '@/lib/cn'
 export function PeriodSelect({ period }: { period: Period }) {
   const router = useRouter()
   const [loading, startLoading] = useTransition()
-  // Выбранное видно сразу, а числа подтянутся следом. «Назад» в браузере
-  // меняет период снаружи — тогда берём его.
-  const [picked, setPicked] = useState({ from: period, value: period })
-  const value = picked.from === period || loading ? picked.value : period
+  // Пока числа едут — показываем выбранное, потом всегда то, что в адресе:
+  // период меняют и «Назад», и ссылка «Обзор» в меню.
+  const [picked, setPicked] = useState(period)
 
   return (
     <div className={cn('w-40', loading && 'opacity-60')} aria-busy={loading}>
       <SelectField
         name="period"
         label="Период"
-        value={value}
+        value={loading ? picked : period}
         onChange={(next) => {
-          setPicked({ from: period, value: next as Period })
+          setPicked(next as Period)
           startLoading(() =>
             router.replace(`/overview?period=${next}`, { scroll: false }),
           )

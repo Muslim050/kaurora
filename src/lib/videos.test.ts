@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { isShowcase, uploadLimits } from './files'
+import { isShowcase, uploadErrorText, uploadLimits } from './files'
 import {
   categoryLabel,
   formatSeconds,
@@ -200,4 +200,16 @@ test('статус ролика: в эфире, запланирован, нет
     'planned',
   )
   assert.equal(videoState({ ...video, screenIds: [] }, [], today), 'offline')
+})
+
+test('ошибка загрузки: своё сообщение как есть, чужое — понятным текстом', () => {
+  const own = new Error('Нет прав на загрузку файлов')
+  assert.equal(uploadErrorText(own), own.message)
+  for (const err of [
+    new Error('Vercel Blob: Failed to retrieve the client token'),
+    new TypeError('Failed to fetch'),
+    null,
+  ]) {
+    assert.match(uploadErrorText(err), /^Не удалось загрузить файл/)
+  }
 })

@@ -46,7 +46,13 @@ export function recentEvents(
         id: v.id,
         kind: 'live' as const,
         details: about(v),
-        at: new Date(`${v.placementDate}T00:00:00+05:00`),
+        // Добавили уже после даты размещения — вышел, когда добавили.
+        at: new Date(
+          Math.max(
+            Date.parse(`${v.placementDate}T00:00:00+05:00`),
+            v.createdAt.getTime(),
+          ),
+        ),
       })),
     ...screens.flatMap((s) =>
       s.state === 'offline' && s.lastSeen

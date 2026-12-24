@@ -6,6 +6,7 @@
 import { matches } from './matches'
 import type { ScreenState } from './screens'
 import { hash } from './telemetry'
+import { videoState } from './videos'
 import { addDays } from './week'
 
 export interface NetScreen {
@@ -243,11 +244,8 @@ export function networkOverview(
     .filter((v) => v.placementDate > today)
     .sort((a, b) => a.placementDate.localeCompare(b.placementDate))
   const next = planned[0]
-  const live = videos.filter(
-    (v) =>
-      v.placementDate <= today &&
-      active.some((s) => v.screenIds.includes(s.id)),
-  )
+  // «В эфире» — то же, что в «Контенте»: есть экран на связи.
+  const live = videos.filter((v) => videoState(v, active, today) === 'live')
 
   return {
     totals,
@@ -292,4 +290,20 @@ export function formatAgo(from: Date | null, now: Date) {
   if (!from) return '—'
   const s = Math.max(0, Math.round((now.getTime() - from.getTime()) / 1000))
   return s < 60 ? `${s} сек назад` : `${formatHours(s)} назад`
+}
+
+/**
+ * Секунды частей, выровненные до целых минут так, чтобы их сумма дала минуты
+ * итога: недостающие минуты получают части с большим остатком.
+ */
+export function wholeMinutes(seconds: number[]): number[] {
+  const total = Math.floor(seconds.reduce((sum, s) => sum + s, 0) / 60)
+  const floors = seconds.map((s) => Math.floor(s / 60))
+  const missing = total - floors.reduce((sum, m) => sum + m, 0)
+  const lucky = seconds
+    .map((s, i) => ({ i, rest: s % 60 }))
+    .sort((a, b) => b.rest - a.rest)
+    .slice(0, missing)
+    .map(({ i }) => i)
+  return floors.map((m, i) => (m + (lucky.includes(i) ? 1 : 0)) * 60)
 }

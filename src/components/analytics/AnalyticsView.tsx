@@ -30,6 +30,7 @@ import {
   filterRows,
   formatAgo,
   formatHours,
+  wholeMinutes,
   type AnalyticsRow,
 } from '@/lib/analytics'
 import { cn } from '@/lib/cn'
@@ -41,6 +42,8 @@ import { AnalyticsHeader } from './AnalyticsHeader'
 import { NowPlaying } from './NowPlaying'
 
 const cell = 'py-3 align-middle'
+/** Вложенной таблице на телефоне нужны узкие поля: она входит целиком. */
+const small = 'px-2.5 sm:px-4'
 const num = (n: number) => n.toLocaleString('ru-RU')
 
 const COLUMNS = {
@@ -369,6 +372,8 @@ function Details({
   video?: VideoFile
   now: Date
 }) {
+  // Минуты роликов — так, чтобы в сумме вышло «Итого».
+  const minutes = wholeMinutes(r.lines.map((l) => l.seconds))
   const facts: [icon: LucideIcon, value: string, label: string][] = [
     [Play, num(r.plays), 'подтверждённых показов'],
     [Clock, formatHours(r.operating), 'работал экран'],
@@ -420,42 +425,50 @@ function Details({
             Показы по роликам
           </p>
           {r.lines.length ? (
-            <Table className="min-w-[420px]">
+            <Table className="min-w-0">
               <thead>
                 <tr>
-                  <Th>Ролик</Th>
-                  <Th>Длительность</Th>
-                  <Th>Показы</Th>
-                  <Th>Время в эфире</Th>
+                  <Th className={small}>Ролик</Th>
+                  <Th className={`${small} max-sm:hidden`}>Длительность</Th>
+                  <Th className={small}>Показы</Th>
+                  <Th className={small}>Время в эфире</Th>
                 </tr>
               </thead>
               <tbody>
-                {r.lines.map((l) => (
+                {r.lines.map((l, i) => (
                   <Tr key={l.videoId} className="last:[&>td]:border-b">
-                    <Td className="py-2.5 align-middle [overflow-wrap:anywhere]">
+                    <Td
+                      className={`${small} py-2.5 align-middle [overflow-wrap:anywhere]`}
+                    >
                       {l.name}
+                      <span className="block text-xs text-ink-muted sm:hidden">
+                        {formatSeconds(l.duration)}
+                      </span>
                     </Td>
-                    <Td className="whitespace-nowrap py-2.5 align-middle tnum">
+                    <Td className="whitespace-nowrap py-2.5 align-middle tnum max-sm:hidden">
                       {formatSeconds(l.duration)}
                     </Td>
-                    <Td className="py-2.5 align-middle">
+                    <Td className={`${small} py-2.5 align-middle`}>
                       <Plays value={l.plays} />
                     </Td>
-                    <Td className="whitespace-nowrap py-2.5 align-middle tnum">
-                      {formatHours(l.seconds)}
+                    <Td
+                      className={`${small} whitespace-nowrap py-2.5 align-middle tnum`}
+                    >
+                      {formatHours(minutes[i])}
                     </Td>
                   </Tr>
                 ))}
               </tbody>
               <tfoot>
                 <tr className="font-bold text-ink">
-                  <th scope="row" colSpan={2} className="px-4 py-3 text-left">
+                  <th scope="row" className={`${small} py-3 text-left`}>
                     Итого
                   </th>
-                  <td className="px-4 py-3">
+                  <td className="max-sm:hidden" />
+                  <td className={`${small} py-3`}>
                     <Plays value={r.plays} />
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3 tnum">
+                  <td className={`${small} whitespace-nowrap py-3 tnum`}>
                     {formatHours(r.adSeconds)}
                   </td>
                 </tr>
