@@ -1,4 +1,4 @@
-# AdNexus · CRM Platform
+# Kaurora · CRM Platform
 
 Рекламная платформа: кампании, договоры и оплаты, рекламодатели, площадки,
 пользователи и отчёты. Визуальный язык «Павильон» перенесён из проекта
@@ -42,7 +42,7 @@ npm run db:seed
 
 ```bash
 npm install
-npm run dev -- --port 5198
+npm run dev -- --port 5199
 ```
 
 ```bash
@@ -96,7 +96,7 @@ src/
 
 Как в yakasaroy: логин и пароль из таблицы `users`, пароль — scrypt с солью.
 
-- Сессия — httpOnly-cookie `adnexus_session`, подписанная HMAC
+- Сессия — httpOnly-cookie `kaurora_session`, подписанная HMAC
   ([src/lib/token.ts](src/lib/token.ts)), живёт неделю. Секрет — `AUTH_SECRET`
   (32+ символа); **без него продакшен не запустится**.
 - Лимит попыток входа хранится в Postgres (`login_attempts`): 5 за 15 минут
@@ -110,7 +110,8 @@ src/
 
 ## Файлы
 
-Приватное хранилище Vercel Blob `adnexus-files` (fra1). Файл уходит из
+Приватное хранилище Vercel Blob `kaurora-files` (fra1; для нового проекта
+его нужно создать). Файл уходит из
 браузера прямо в Blob ([FileDrop](src/components/ui/FileDrop.tsx) —
 перетаскивание, прогресс, отмена), токен на загрузку выдаёт
 `/api/files/upload`: admin и manager — в папки сущностей, рекламодателю —

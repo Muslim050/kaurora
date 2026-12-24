@@ -9,7 +9,7 @@ export interface LogoProps {
 }
 
 /**
- * Знак AdNexus: квадрат-стенд с узлом связи в центре — четыре канала
+ * Знак Kaurora: квадрат-стенд с узлом связи в центре — четыре канала
  * сходятся в одну точку. Нарисован в SVG, чтобы не мылился на любом кегле.
  */
 export function LogoMark({
@@ -71,7 +71,7 @@ export function Logo({
             className="whitespace-nowrap font-display font-extrabold uppercase leading-none tracking-[0.06em]"
             style={{ fontSize: Math.max(14, size * 0.4) }}
           >
-            AdNexus
+            Kaurora
           </span>
           <span
             className={cn(
@@ -84,7 +84,7 @@ export function Logo({
           </span>
         </span>
       ) : (
-        <span className="sr-only">AdNexus</span>
+        <span className="sr-only">Kaurora</span>
       )}
     </div>
   )

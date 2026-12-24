@@ -22,7 +22,7 @@ export default function LoginPage() {
           <p className="eyebrow text-lime-300">Рекламная платформа</p>
           <h2 className="mt-4 font-display text-[36px] font-extrabold leading-[1.08] tracking-[-0.035em] xl:text-[46px]">
             Все публикации, договоры, оплаты и&nbsp;отчёты — в&nbsp;едином
-            кабинете AdNexus
+            кабинете Kaurora
           </h2>
         </div>
 
@@ -46,7 +46,7 @@ export default function LoginPage() {
         </div>
 
         <div className="eyebrow flex items-center justify-between border-t border-line px-6 py-4 text-ink-muted sm:px-12">
-          <span>© AdNexus</span>
+          <span>© Kaurora</span>
           <span>CRM Platform</span>
         </div>
       </section>

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 
-const EVENT = 'adnexus:flag'
+const EVENT = 'kaurora:flag'
 
 /**
  * Флаг интерфейса в localStorage — удобство этого браузера, не данные.

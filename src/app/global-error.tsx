@@ -9,7 +9,7 @@ export default function GlobalError({ retry }: { retry: () => void }) {
   return (
     <html lang="ru">
       <body>
-        <title>Ошибка · AdNexus</title>
+        <title>Ошибка · Kaurora</title>
         <ErrorScreen
           full
           code="Ошибка"

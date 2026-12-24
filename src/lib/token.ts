@@ -12,7 +12,7 @@ export interface SessionPayload {
   exp: number
 }
 
-export const SESSION_COOKIE = 'adnexus_session'
+export const SESSION_COOKIE = 'kaurora_session'
 /** Неделя. */
 export const SESSION_MAX_AGE = 60 * 60 * 24 * 7
 
@@ -22,7 +22,7 @@ function secret() {
   if (process.env.NODE_ENV === 'production') {
     throw new Error('Задайте AUTH_SECRET (32+ символа) для подписи сессий.')
   }
-  return 'dev-only-adnexus-session-secret-do-not-use'
+  return 'dev-only-kaurora-session-secret-do-not-use'
 }
 
 const sign = (payload: string) =>
