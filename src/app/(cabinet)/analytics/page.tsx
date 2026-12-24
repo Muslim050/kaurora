@@ -19,10 +19,9 @@ export default function Page({ searchParams }: PageProps<'/analytics'>) {
     <>
       <PageHeader
         title="Аналитика"
+        badge={<DemoBadge what="показы, время работы и связь" />}
         subtitle="Показы и время работы по экранам за выбранный день."
-      >
-        <DemoBadge what="показы, время работы и связь" />
-      </PageHeader>
+      />
       <Suspense fallback={<Loader />}>
         <Analytics searchParams={searchParams} />
       </Suspense>

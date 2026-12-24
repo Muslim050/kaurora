@@ -17,8 +17,11 @@ export const metadata: Metadata = { title: 'Обзор' }
 export default function Page() {
   return (
     <>
-      <PageHeader title="Обзор" subtitle="Сеть LED-экранов одним взглядом.">
-        <DemoBadge what="связь, показы и публикации" />
+      <PageHeader
+        title="Обзор"
+        badge={<DemoBadge what="связь, показы и публикации" />}
+        subtitle="Сеть LED-экранов одним взглядом."
+      >
         <a
           href="/api/analytics/export"
           download

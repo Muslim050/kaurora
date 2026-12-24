@@ -10,10 +10,11 @@ import { homeFor } from '@/lib/nav'
 import { logout } from '@/app/actions/auth'
 import { cn } from '@/lib/cn'
 import { ROLE_INFO } from '@/lib/roles'
+import { TopNav } from './Navigation'
 
 /**
- * Тёмная шапка-«вывеска»: колокольчик и профиль. Держится сверху при
- * прокрутке. Пока бокового меню нет (уже xl), здесь же логотип и бургер.
+ * Шапка кабинета: логотип, разделы, колокольчик и профиль. Держится сверху
+ * при прокрутке. Уже lg вместо разделов — бургер.
  */
 export function Topbar({
   onBurger,
@@ -42,22 +43,24 @@ export function Topbar({
 
   return (
     <header className="sticky top-0 z-30 border-b border-forest-line bg-forest text-white">
-      <div className="mx-auto flex h-16 max-w-[1344px] items-stretch gap-2 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-[1664px] items-stretch gap-2 px-4 sm:px-8">
         <button
           onClick={onBurger}
           aria-label={mobileNavOpen ? 'Закрыть меню' : 'Открыть меню'}
           aria-expanded={mobileNavOpen}
-          className="-ml-1 flex w-10 items-center justify-center text-white/70 transition-colors hover:text-white xl:hidden focus-ring"
+          className="-ml-1 flex w-10 items-center justify-center text-white/70 transition-colors hover:text-white lg:hidden focus-ring"
         >
           {mobileNavOpen ? <X size={20} /> : <Menu size={20} />}
         </button>
 
         <Link
           href={homeFor(user?.role)}
-          className="flex shrink-0 items-center pr-2 focus-ring xl:hidden"
+          className="flex shrink-0 items-center pr-2 focus-ring lg:pr-4 xl:pr-8"
         >
           <Logo size={36} />
         </Link>
+
+        <TopNav />
 
         <div className="ml-auto flex items-center gap-1">
           {bell}

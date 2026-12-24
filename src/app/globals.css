@@ -22,9 +22,8 @@
   оранжевый для точек и счётчиков, надпись на нём тёмная (forest).
 */
 @theme {
-  /* Три колонки календаря рядом с боковым меню (15rem): здесь он занимает
-     ровно высоту окна. */
-  --breakpoint-wide: 97.5rem;
+  /* Три колонки календаря: здесь он занимает ровно высоту окна. */
+  --breakpoint-wide: 82.5rem;
 
   --color-paper: #060709;
   --color-surface: #0f1012;
@@ -132,6 +131,21 @@
     rgba(255, 106, 0, 0.14) 0%,
     transparent 45%
   );
+  /* Блики макета: косые лучи справа под шапкой и свет из левого нижнего угла. */
+  --background-image-glow:
+    radial-gradient(
+      30rem 16rem at 0 100%,
+      rgba(255, 106, 0, 0.42),
+      transparent
+    ),
+    linear-gradient(to left, transparent, var(--color-paper) min(38rem, 60vw)),
+    linear-gradient(to top, var(--color-paper) calc(100% - 13rem), transparent),
+    repeating-linear-gradient(
+      -52deg,
+      rgba(255, 106, 0, 0.6) 0 1.5rem,
+      transparent 4rem 8rem,
+      rgba(255, 106, 0, 0.35) 10rem 11rem
+    );
   /* Штриховка — у пустых и отключённых зон. */
   --background-image-hatch: repeating-linear-gradient(
     -45deg,
