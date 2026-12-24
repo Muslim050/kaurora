@@ -1,5 +1,6 @@
 import { parseAttachedFile } from './files'
 import { dateField, numberField, text } from './forms'
+import type { ScreenState } from './screens'
 
 /** Категории роликов. В базе — ключ, поэтому название можно менять. */
 export const VIDEO_CATEGORIES = {
@@ -147,4 +148,29 @@ export function formatSeconds(seconds: number) {
   return [min && `${min} мин`, (sec || !min) && `${sec} сек`]
     .filter(Boolean)
     .join(' ')
+}
+
+export type VideoState = 'live' | 'planned' | 'offline'
+
+export const VIDEO_STATE: Record<
+  VideoState,
+  { label: string; tone: 'success' | 'warning' | 'danger' }
+> = {
+  live: { label: 'В эфире', tone: 'success' },
+  planned: { label: 'Запланирован', tone: 'warning' },
+  offline: { label: 'Нет связи', tone: 'danger' },
+}
+
+/** Идёт ли ролик: дата наступила и хотя бы один его экран на связи. */
+export function videoState(
+  video: { placementDate: string; screenIds: string[] },
+  screens: { id: string; state: ScreenState }[],
+  today: string,
+): VideoState {
+  if (video.placementDate > today) return 'planned'
+  return screens.some(
+    (s) => s.state === 'online' && video.screenIds.includes(s.id),
+  )
+    ? 'live'
+    : 'offline'
 }

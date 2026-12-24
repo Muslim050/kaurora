@@ -105,48 +105,50 @@ export function VideoFields({
       <input type="hidden" name="width" value={frame.width ?? ''} />
       <input type="hidden" name="height" value={frame.height ?? ''} />
 
-      <Field label="Название ролика" required error={errorOf('name')}>
-        <Input
-          name="name"
-          defaultValue={initial?.name}
-          placeholder="Coca-Cola — New Taste 2027"
-          onChange={() => fix('name')}
-          maxLength={200}
-          autoComplete="off"
-        />
-      </Field>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field label="Название ролика" required error={errorOf('name')}>
+          <Input
+            name="name"
+            defaultValue={initial?.name}
+            placeholder="Coca-Cola — New Taste 2027"
+            onChange={() => fix('name')}
+            maxLength={200}
+            autoComplete="off"
+          />
+        </Field>
 
-      <Field
-        label="Бренд"
-        required
-        hint={
-          <>
-            Нет нужного?{' '}
-            <a
-              href="/advertisers"
-              target="_blank"
-              rel="noopener"
-              className="font-semibold text-indigo-600 underline-offset-2 hover:underline focus-ring"
-            >
-              Добавьте бренд
-            </a>{' '}
-            в новой вкладке, затем обновите эту страницу.
-          </>
-        }
-        error={errorOf('advertiserId')}
-      >
-        <SelectField
-          name="advertiserId"
-          onChange={() => fix('advertiserId')}
-          defaultValue={initial?.advertiserId}
-          placeholder="Выберите бренд"
-          options={brandOptions.map((b) => ({
-            value: b.id,
-            label: b.name,
-            hint: b.legalName || undefined,
-          }))}
-        />
-      </Field>
+        <Field
+          label="Бренд"
+          required
+          hint={
+            <>
+              Нет нужного?{' '}
+              <a
+                href="/advertisers"
+                target="_blank"
+                rel="noopener"
+                className="font-semibold text-indigo-600 underline-offset-2 hover:underline focus-ring"
+              >
+                Добавьте бренд
+              </a>{' '}
+              и обновите страницу.
+            </>
+          }
+          error={errorOf('advertiserId')}
+        >
+          <SelectField
+            name="advertiserId"
+            onChange={() => fix('advertiserId')}
+            defaultValue={initial?.advertiserId}
+            placeholder="Выберите бренд"
+            options={brandOptions.map((b) => ({
+              value: b.id,
+              label: b.name,
+              hint: b.legalName || undefined,
+            }))}
+          />
+        </Field>
+      </div>
 
       <Field label="Экраны" required error={errorOf('screenIds')}>
         <ScreenPicker
@@ -160,20 +162,20 @@ export function VideoFields({
         />
       </Field>
 
-      <Field label="Категория" required error={errorOf('category')}>
-        <SelectField
-          name="category"
-          onChange={() => fix('category')}
-          defaultValue={initial?.category}
-          placeholder="Выберите категорию"
-          options={Object.entries(VIDEO_CATEGORIES).map(([value, label]) => ({
-            value,
-            label,
-          }))}
-        />
-      </Field>
+      <div className="grid gap-5 sm:grid-cols-[1.2fr_1.2fr_1fr]">
+        <Field label="Категория" required error={errorOf('category')}>
+          <SelectField
+            name="category"
+            onChange={() => fix('category')}
+            defaultValue={initial?.category}
+            placeholder="Выберите категорию"
+            options={Object.entries(VIDEO_CATEGORIES).map(([value, label]) => ({
+              value,
+              label,
+            }))}
+          />
+        </Field>
 
-      <div className="grid gap-5 sm:grid-cols-2">
         <Field
           label="Дата размещения"
           required
@@ -191,7 +193,7 @@ export function VideoFields({
           hint={
             unreadable
               ? 'Из файла прочитать не вышло — введите сами.'
-              : 'Подставим из файла, если браузер его прочитает.'
+              : 'Подставим из файла.'
           }
           warning={
             fileSeconds !== null &&

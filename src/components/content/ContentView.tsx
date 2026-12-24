@@ -4,12 +4,14 @@ import { useState } from 'react'
 import { deleteVideo } from '@/app/actions/videos'
 import { ListSearch, matches } from '@/components/advertisers/ListSearch'
 import { ALL } from '@/components/screens/CityFilter'
+import { Pager } from '@/components/orders/Pager'
 import { useConfirm } from '@/components/ui/Confirm'
-import { ListOrGrid } from '@/components/ui/ListOrGrid'
+import { ListOrGrid, ViewSwitch } from '@/components/ui/ListOrGrid'
 import { SelectField } from '@/components/ui/SelectField'
 import { useToast } from '@/components/ui/Toast'
 import type { ScreenRow } from '@/lib/data/screens'
 import type { VideoRow } from '@/lib/data/videos'
+import { paginate } from '@/lib/paginate'
 import { categoryLabel } from '@/lib/videos'
 import type { BrandOption } from './VideoFields'
 import { EditVideoDrawer } from './VideoForm'
@@ -39,11 +41,13 @@ export function ContentView({
   rows,
   screens,
   brands,
+  today,
   canEdit,
 }: {
   rows: VideoRow[]
   screens: ScreenRow[]
   brands: BrandOption[]
+  today: string
   canEdit: boolean
 }) {
   const toast = useToast()
@@ -54,6 +58,8 @@ export function ContentView({
     category: ALL,
     screen: ALL,
   })
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(25)
   const [editing, setEditing] = useState({ id: '', open: false, round: 0 })
   const [deletingId, setDeletingId] = useState<string | null>(null)
   const edited = rows.find((v) => v.id === editing.id)
@@ -83,8 +89,10 @@ export function ContentView({
     active('screen'),
   ]
   const filtered = [brand, category, screen].some((v) => v !== ALL)
-  const resetFilters = () =>
+  const resetFilters = () => {
     setFilters({ brand: ALL, category: ALL, screen: ALL })
+    setPage(1)
+  }
 
   const inFilters = rows.filter(
     (v) =>
@@ -126,9 +134,11 @@ export function ContentView({
     }
   }
 
+  const shown = paginate(found, page, pageSize)
   const list = {
-    rows: found,
+    rows: shown.rows,
     screens,
+    today,
     actions: canEdit
       ? {
           onEdit: (id: string) => {
@@ -143,27 +153,12 @@ export function ContentView({
 
   return (
     <>
-      <div className="mb-4 grid gap-3 sm:grid-cols-3 lg:w-[700px]">
-        {(
-          [
-            ['brand', 'Бренд', brand],
-            ['category', 'Категория', category],
-            ['screen', 'Экран', screen],
-          ] as const
-        ).map(([key, label, value]) => (
-          <SelectField
-            key={key}
-            name={`${key}Filter`}
-            label={label}
-            value={value}
-            onChange={(next) => setFilters((f) => ({ ...f, [key]: next }))}
-            options={options[key]}
-          />
-        ))}
-      </div>
       <ListSearch
         value={query}
-        onChange={setQuery}
+        onChange={(next) => {
+          setQuery(next)
+          setPage(1)
+        }}
         placeholder="Название, бренд, экран или его ID"
         found={found.length}
         total={rows.length}
@@ -172,13 +167,50 @@ export function ContentView({
           setQuery('')
           resetFilters()
         }}
-      />
+      >
+        {(
+          [
+            ['brand', 'Бренд', brand],
+            ['category', 'Категория', category],
+            ['screen', 'Экран', screen],
+          ] as const
+        ).map(([key, label, value]) => (
+          <div
+            key={key}
+            className="w-full sm:w-[calc(33.333%-8px)] lg:w-44 2xl:w-52"
+          >
+            <SelectField
+              name={`${key}Filter`}
+              label={label}
+              value={value}
+              onChange={(next) => {
+                setFilters((f) => ({ ...f, [key]: next }))
+                setPage(1)
+              }}
+              options={options[key]}
+            />
+          </div>
+        ))}
+        <ViewSwitch storageKey="content-grid" />
+      </ListSearch>
       {found.length > 0 && (
-        <ListOrGrid
-          storageKey="content-grid"
-          table={<VideoTable {...list} />}
-          grid={<VideoGrid {...list} />}
-        />
+        <>
+          <ListOrGrid
+            storageKey="content-grid"
+            table={<VideoTable {...list} />}
+            grid={<VideoGrid {...list} />}
+          />
+          <Pager
+            page={shown.page}
+            pageSize={pageSize}
+            total={found.length}
+            onPage={setPage}
+            onPageSize={(size) => {
+              setPageSize(size)
+              setPage(1)
+            }}
+          />
+        </>
       )}
       {inFilters.length === 0 && !query && (
         <div className="flex flex-col items-center gap-3 rounded-xl border border-line bg-hatch px-6 py-14 text-center">

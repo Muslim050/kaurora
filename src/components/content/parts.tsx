@@ -2,13 +2,15 @@
 
 import { useRef } from 'react'
 import { useInView } from 'framer-motion'
-import { Pencil, Trash2 } from 'lucide-react'
-import { Button } from '@/components/ui/Button'
+import { Pencil, Play, Trash2 } from 'lucide-react'
+import { Badge } from '@/components/ui/Badge'
 import { MediaThumb } from '@/components/ui/MediaUpload'
+import { RowMenu } from '@/components/ui/RowMenu'
 import { cn } from '@/lib/cn'
 import type { ScreenRow } from '@/lib/data/screens'
 import type { VideoRow } from '@/lib/data/videos'
 import { fileHref } from '@/lib/files'
+import { VIDEO_STATE, videoState } from '@/lib/videos'
 import type { VideoListProps } from './VideoTable'
 
 /**
@@ -66,38 +68,62 @@ export function ScreenNames({
   )
 }
 
-export function VideoActions({
+/** Статус ролика: связь экранов пока демо. */
+export function VideoBadge({
   video,
-  onEdit,
-  onDelete,
-  deletingId,
-}: { video: VideoRow } & NonNullable<VideoListProps['actions']>) {
-  const deleting = deletingId === video.id
+  screens,
+  today,
+}: {
+  video: VideoRow
+  screens: ScreenRow[]
+  today: string
+}) {
+  const { label, tone } = VIDEO_STATE[videoState(video, screens, today)]
   return (
-    <div className="flex flex-wrap gap-2">
-      <Button
-        size="sm"
-        variant="secondary"
-        className="aria-disabled:opacity-40"
-        onClick={() => onEdit(video.id)}
-        aria-disabled={deleting || undefined}
-        aria-label={`Изменить ролик ${video.name}`}
-      >
-        <Pencil size={14} aria-hidden="true" />
-        Изменить
-      </Button>
-      {/* Не disabled: на кнопку вернётся фокус после вопроса об удалении. */}
-      <Button
-        size="sm"
-        variant="danger"
-        className="aria-disabled:opacity-40"
-        onClick={() => onDelete(video)}
-        aria-disabled={deleting || undefined}
-        aria-label={`${deleting ? 'Удаляем' : 'Удалить'} ролик ${video.name}`}
-      >
-        <Trash2 size={14} aria-hidden="true" />
-        {deleting ? 'Удаляем…' : 'Удалить'}
-      </Button>
-    </div>
+    <Badge tone={tone} dot>
+      {label}
+    </Badge>
+  )
+}
+
+/** Меню «…» ролика. Открыть может каждый, менять — кому положено. */
+export function VideoMenu({
+  video,
+  actions,
+}: {
+  video: VideoRow
+  actions: VideoListProps['actions']
+}) {
+  const deleting = actions?.deletingId === video.id
+  return (
+    <RowMenu
+      label={`Действия: ${video.name}`}
+      actions={[
+        {
+          label: 'Открыть ролик',
+          icon: Play,
+          href: fileHref(video.file),
+          external: true,
+          disabled: deleting,
+        },
+        ...(actions
+          ? [
+              {
+                label: 'Изменить',
+                icon: Pencil,
+                onClick: () => actions.onEdit(video.id),
+                disabled: deleting,
+              },
+              {
+                label: deleting ? 'Удаляем…' : 'Удалить',
+                icon: Trash2,
+                tone: 'danger' as const,
+                onClick: () => actions.onDelete(video),
+                disabled: deleting,
+              },
+            ]
+          : []),
+      ]}
+    />
   )
 }

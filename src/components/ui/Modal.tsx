@@ -188,7 +188,7 @@ export function Modal({
               asDialog
                 ? cn(
                     'max-h-[92dvh] overflow-hidden rounded-2xl border border-line',
-                    wide ? 'max-w-2xl' : 'max-w-md',
+                    wide ? 'max-w-[730px]' : 'max-w-md',
                     dialogMotion,
                   )
                 : cn(

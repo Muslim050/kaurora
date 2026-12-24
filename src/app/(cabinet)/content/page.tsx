@@ -5,14 +5,15 @@ import { Clapperboard } from 'lucide-react'
 import { PageHeader } from '@/components/PageHeader'
 import { ContentView } from '@/components/content/ContentView'
 import { NewVideo } from '@/components/content/VideoForm'
+import { DemoBadge } from '@/components/ui/DemoBadge'
 import { EmptyState } from '@/components/ui/EmptyState'
-import { ViewSwitch } from '@/components/ui/ListOrGrid'
 import { Loader } from '@/components/ui/Loader'
 import { requireSection } from '@/lib/auth'
 import { advertiserOptions } from '@/lib/data/advertisers'
 import { listScreens } from '@/lib/data/screens'
 import { listVideos } from '@/lib/data/videos'
 import { isEditor } from '@/lib/roles'
+import { todayTashkent } from '@/lib/week'
 
 export const metadata: Metadata = { title: 'Контент' }
 
@@ -21,6 +22,7 @@ export default function Page() {
     <>
       <PageHeader
         title="Контент"
+        badge={<DemoBadge what="статус роликов" />}
         subtitle="Ролики брендов: что, когда и на каких экранах идёт."
       >
         <Suspense>
@@ -99,20 +101,13 @@ async function Videos() {
       {rows.length === 0 ? (
         <NoVideos missing={canEdit ? missingFor(data) : null} />
       ) : (
-        <>
-          <div className="mb-4 flex justify-end">
-            <ViewSwitch
-              storageKey="content-grid"
-              caption={`Роликов: ${rows.length}`}
-            />
-          </div>
-          <ContentView
-            rows={rows}
-            screens={screens}
-            brands={brands}
-            canEdit={canEdit}
-          />
-        </>
+        <ContentView
+          rows={rows}
+          screens={screens}
+          brands={brands}
+          today={todayTashkent()}
+          canEdit={canEdit}
+        />
       )}
     </div>
   )

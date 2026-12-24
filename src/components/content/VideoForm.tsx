@@ -19,10 +19,11 @@ interface Drawer {
 }
 
 const CREATE = {
-  title: 'Новое видео',
+  title: 'Добавить видео',
   description: 'Ролик бренда и экраны, на которых он пойдёт.',
   icon: Clapperboard,
   submitLabel: 'Добавить видео',
+  dialog: true,
 }
 
 export function NewVideo(options: Options) {
@@ -73,6 +74,7 @@ export function EditVideoDrawer({
   return (
     <FormDrawer
       {...drawer}
+      dialog
       title="Изменить видео"
       description={video.name}
       icon={Pencil}

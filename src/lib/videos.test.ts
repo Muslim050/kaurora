@@ -9,6 +9,7 @@ import {
   readVideo,
   screensError,
   shortList,
+  videoState,
 } from './videos'
 
 const id = (n: number) =>
@@ -172,4 +173,31 @@ test('загрузка: в videos только MP4 и MOV, остальные п
   assert.equal(uploadLimits('videos/a.mp4').maximumSizeInBytes, 200 * 1024 ** 2)
   // Витрину видит любой вошедший — роликов там быть не должно.
   assert.equal(isShowcase('videos/a.mp4'), false)
+})
+
+test('статус ролика: в эфире, запланирован, нет связи', () => {
+  const today = '2026-12-25'
+  const video = { placementDate: today, screenIds: [id(1), id(2)] }
+  const screens = (...states: ('online' | 'offline' | 'disabled')[]) =>
+    states.map((state, i) => ({ id: id(i + 1), state }))
+  // Хватает одного экрана на связи; в день размещения ролик уже идёт.
+  assert.equal(videoState(video, screens('offline', 'online'), today), 'live')
+  assert.equal(
+    videoState(video, screens('offline', 'disabled'), today),
+    'offline',
+  )
+  // Чужой экран на связи ролику не помогает.
+  assert.equal(
+    videoState(video, screens('offline', 'offline', 'online'), today),
+    'offline',
+  )
+  assert.equal(
+    videoState(
+      { ...video, placementDate: '2026-12-26' },
+      screens('online', 'online'),
+      today,
+    ),
+    'planned',
+  )
+  assert.equal(videoState({ ...video, screenIds: [] }, [], today), 'offline')
 })

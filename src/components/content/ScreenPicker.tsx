@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { Popover as PopoverPrimitive } from '@base-ui/react/popover'
-import { ChevronDown, Search } from 'lucide-react'
+import { ChevronDown, Monitor, Search } from 'lucide-react'
 import { matches } from '@/components/advertisers/ListSearch'
 import { StateBadge } from '@/components/screens/parts'
 import {
@@ -137,30 +137,39 @@ export function ScreenPicker({
                 {query.trim() ? 'Выбрать найденные' : 'Выбрать все'} (
                 {found.length})
               </label>
-              <ul className="max-h-64 min-h-0 overflow-y-auto">
-                {found.map((s) => (
-                  <li key={s.id}>
-                    <label className="flex min-h-11 cursor-pointer items-center gap-3 px-3 py-1.5 hover:bg-indigo-50">
-                      <input
-                        type="checkbox"
-                        className={checkbox}
-                        checked={draft.includes(s.id)}
-                        onChange={(e) => toggle([s.id], e.target.checked)}
-                      />
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[13.5px] text-ink">
-                          {s.name}
+              {/* Колонки внутри прокрутки: сначала заполняется левая. */}
+              <div className="max-h-80 min-h-0 overflow-y-auto">
+                <ul className="gap-x-4 sm:columns-2">
+                  {found.map((s) => (
+                    <li key={s.id} className="break-inside-avoid">
+                      <label className="flex min-h-11 cursor-pointer items-center gap-3 px-3 py-1.5 hover:bg-indigo-50">
+                        <input
+                          type="checkbox"
+                          className={checkbox}
+                          checked={draft.includes(s.id)}
+                          onChange={(e) => toggle([s.id], e.target.checked)}
+                        />
+                        <Monitor
+                          size={20}
+                          strokeWidth={1.75}
+                          className="shrink-0 text-ink-soft"
+                          aria-hidden="true"
+                        />
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-[13.5px] text-ink">
+                            {s.name}
+                          </span>
+                          <span className="block truncate text-xs text-ink-muted tnum">
+                            <span className="font-mono">{s.code}</span> ·{' '}
+                            {s.width} × {s.height}
+                          </span>
                         </span>
-                        <span className="block truncate text-xs text-ink-muted tnum">
-                          <span className="font-mono">{s.code}</span> ·{' '}
-                          {s.width} × {s.height}
-                        </span>
-                      </span>
-                      <StateBadge state={s.state} />
-                    </label>
-                  </li>
-                ))}
-              </ul>
+                        <StateBadge state={s.state} />
+                      </label>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </>
           ) : (
             <p className="px-3 py-4 text-sm text-ink-muted">
@@ -171,10 +180,12 @@ export function ScreenPicker({
             <span role="status" className="text-[13px] text-ink-soft tnum">
               Выбрано: {draft.length} из {screens.length}
             </span>
-            <PopoverPrimitive.Close render={<Button size="sm" />}>
+            <DemoBadge what="статус экранов" />
+            <PopoverPrimitive.Close
+              render={<Button size="sm" className="ml-auto" />}
+            >
               Применить
             </PopoverPrimitive.Close>
-            <DemoBadge what="статус экранов" />
           </div>
         </PopoverContent>
       </Popover>
