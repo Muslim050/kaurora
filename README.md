@@ -34,7 +34,7 @@ npm run db:seed
 
 Клиент — `getDb()` из [src/db/index.ts](src/db/index.ts), только на сервере.
 Таблицы: `users`, `login_attempts`, `advertisers`, `contracts`, `campaigns`,
-`placement_formats`, `bookings`.
+`placement_formats`, `bookings`, `screens`, `videos`, `video_screens`.
 Логика проектируется заново; цепочка «рекламодатель → договор → кампания»
 сделана по образцу Setanta (без лиг и пакетов).
 

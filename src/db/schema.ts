@@ -5,11 +5,13 @@ import {
   boolean,
   check,
   date,
+  doublePrecision,
   index,
   integer,
   jsonb,
   numeric,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uniqueIndex,
@@ -279,3 +281,89 @@ export const bookingFacts = pgTable('booking_facts', {
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 })
+
+/* --------------------------- экраны и ролики --------------------------- */
+
+/**
+ * LED-экран сети. Не удаляем, а отключаем: на экран ссылаются ролики.
+ * Связь, показы и время работы здесь не хранятся — их даст API экранов.
+ */
+export const screens = pgTable(
+  'screens',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    name: text('name').notNull(),
+    /** ID устройства — по нему экран ищут и узнают в облаке управления. */
+    code: text('code').notNull().unique(),
+    city: text('city').notNull().default(''),
+    address: text('address').notNull().default(''),
+    /** Координаты для карты: либо обе, либо ни одной. */
+    lat: doublePrecision('lat'),
+    lng: doublePrecision('lng'),
+    /** Разрешение экрана, px. */
+    width: integer('width').notNull(),
+    height: integer('height').notNull(),
+    firmware: text('firmware').notNull().default(''),
+    isActive: boolean('is_active').notNull().default(true),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    check('screens_size_check', sql`${t.width} > 0 and ${t.height} > 0`),
+    check(
+      'screens_location_check',
+      sql`(${t.lat} is null) = (${t.lng} is null)`,
+    ),
+    check(
+      'screens_coordinates_check',
+      sql`${t.lat} between -90 and 90 and ${t.lng} between -180 and 180`,
+    ),
+  ],
+)
+
+/** Рекламный ролик бренда. На каких экранах он идёт — в video_screens. */
+export const videos = pgTable(
+  'videos',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    name: text('name').notNull(),
+    advertiserId: uuid('advertiser_id')
+      .notNull()
+      .references(() => advertisers.id),
+    category: text('category').notNull(),
+    /** Дата размещения по Ташкенту. */
+    placementDate: date('placement_date', { mode: 'string' }).notNull(),
+    /** Длительность, секунд. */
+    duration: integer('duration').notNull(),
+    /** Размер кадра, px; пусто — браузер не смог его прочитать. */
+    width: integer('width'),
+    height: integer('height'),
+    /** Видео в приватном Blob. */
+    file: jsonb('file').$type<AttachedFile>().notNull(),
+    createdBy: text('created_by').notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index('videos_advertiser_idx').on(t.advertiserId),
+    index('videos_placement_idx').on(t.placementDate),
+    check('videos_duration_check', sql`${t.duration} > 0`),
+  ],
+)
+
+/** Ролик на экране. Удалили ролик — уходят и его назначения. */
+export const videoScreens = pgTable(
+  'video_screens',
+  {
+    videoId: uuid('video_id')
+      .notNull()
+      .references(() => videos.id, { onDelete: 'cascade' }),
+    screenId: uuid('screen_id')
+      .notNull()
+      .references(() => screens.id),
+  },
+  (t) => [
+    primaryKey({ columns: [t.videoId, t.screenId] }),
+    index('video_screens_screen_idx').on(t.screenId),
+  ],
+)
