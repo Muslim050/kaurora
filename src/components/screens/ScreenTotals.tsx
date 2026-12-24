@@ -1,6 +1,6 @@
 'use client'
 
-import { Monitor, Percent, Wifi, WifiOff } from 'lucide-react'
+import { CirclePercent, Monitor, MonitorCheck, MonitorX } from 'lucide-react'
 import { StatCard } from '@/components/StatCard'
 import type { ScreenRow } from '@/lib/data/screens'
 import { screenTotals } from '@/lib/screens'
@@ -15,14 +15,14 @@ export function ScreenTotals({ rows }: { rows: ScreenRow[] }) {
         <StatCard
           label="Онлайн"
           value={online}
-          icon={Wifi}
+          icon={MonitorCheck}
           tone="success"
           index={1}
         />
         <StatCard
           label="Офлайн"
           value={offline}
-          icon={WifiOff}
+          icon={MonitorX}
           tone="danger"
           index={2}
         />
@@ -33,7 +33,7 @@ export function ScreenTotals({ rows }: { rows: ScreenRow[] }) {
               ? '—'
               : `${rate.toLocaleString('ru-RU', { maximumFractionDigits: 1 })} %`
           }
-          icon={Percent}
+          icon={CirclePercent}
           index={3}
         />
       </div>

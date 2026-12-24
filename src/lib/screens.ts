@@ -155,3 +155,9 @@ export function projectPoints<T extends { lat: number; lng: number }>(
     y: 50 - (p.lat - lat.mid) * scale,
   }))
 }
+
+/** Отметить или снять разом: остальные отметки не трогаем. */
+export const markAll = (marked: string[], ids: string[], on: boolean) =>
+  on
+    ? [...new Set([...marked, ...ids])]
+    : marked.filter((id) => !ids.includes(id))

@@ -14,9 +14,9 @@ import { ALL, CityFilter } from './CityFilter'
 import { StateBadge, place } from './parts'
 
 const PIN: Record<ScreenState, string> = {
-  online: 'bg-success text-forest',
-  offline: 'bg-danger text-forest',
-  disabled: 'bg-ink-muted text-forest',
+  online: 'border-success text-success',
+  offline: 'border-danger text-danger',
+  disabled: 'border-ink-muted text-ink-muted',
 }
 
 // Должно совпадать с aspect-[8/5] у схемы.
@@ -56,9 +56,9 @@ export function ScreenPins({
             onClick={() => onPick(s.id)}
             style={{ left: `${s.x}%`, top: `${s.y}%` }}
             className={cn(
-              'group absolute flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-md hover:z-20 focus-visible:z-20 focus-ring',
+              'group absolute flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-md border-2 bg-forest hover:z-20 focus-visible:z-20 focus-ring',
               PIN[s.state],
-              on ? 'z-10 ring-2 ring-white' : 'ring-1 ring-white/40',
+              on && 'z-10 ring-2 ring-white',
             )}
           >
             <Monitor size={16} aria-hidden="true" />
@@ -84,14 +84,17 @@ export function ScreenPins({
 export function ScreenMap({
   rows: all,
   cities,
+  initial = null,
 }: {
   rows: ScreenRow[]
   cities: string[]
+  /** Экран, выбранный по ссылке из списка. */
+  initial?: string | null
 }) {
   // Дальний город сжимает схему: метки соседей ложатся друг на друга.
   const [city, setCity] = useState(ALL)
   const rows = all.filter((s) => city === ALL || sameCity(s.city, city))
-  const [picked, setPicked] = useState<string | null>(null)
+  const [picked, setPicked] = useState(initial)
   const located = rows.filter(isLocated)
   const lost = rows.filter((s) => !isLocated(s))
   const toggle = (id: string) => setPicked((p) => (p === id ? null : id))

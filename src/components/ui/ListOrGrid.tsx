@@ -19,7 +19,7 @@ export function ListOrGrid({
   return asGrid ? grid : table
 }
 
-/** Переключатель «Таблица / Карточки»; выбор помнит браузер. */
+/** Переключатель «Список / Карточки»; выбор помнит браузер. */
 export function ViewSwitch({
   storageKey,
   caption,
@@ -31,9 +31,11 @@ export function ViewSwitch({
   const [asGrid, setAsGrid] = useStoredFlag(storageKey)
   return (
     <div className="flex items-center gap-4">
-      <span className="hidden text-[13px] text-ink-muted tnum sm:inline">
-        {caption}
-      </span>
+      {caption && (
+        <span className="hidden text-[13px] text-ink-muted tnum sm:inline">
+          {caption}
+        </span>
+      )}
       <div
         role="group"
         aria-label="Вид списка"
@@ -41,7 +43,7 @@ export function ViewSwitch({
       >
         <Mode
           icon={List}
-          label="Таблица"
+          label="Список"
           on={!asGrid}
           onClick={() => setAsGrid(false)}
         />

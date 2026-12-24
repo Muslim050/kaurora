@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import {
   cityOptions,
   formatCoordinates,
+  markAll,
   parseCoordinates,
   projectPoints,
   readScreen,
@@ -169,4 +170,20 @@ test('демо-связь: постоянна для ID и не в будуще�
   )
   assert.ok(all.every((t) => t.lastSeen <= now))
   assert.ok(all.some((t) => t.online) && all.some((t) => !t.online))
+})
+
+test('демо-связь: 11 экранов макета — первые шесть онлайн', () => {
+  const now = new Date('2026-12-24T10:00:00Z')
+  const online = Array.from({ length: 11 }, (_, i) =>
+    demoTelemetry(`DEV-${String(i + 1).padStart(4, '0')}`, now),
+  ).map((t) => t.online)
+  assert.deepEqual(online, [...Array(6).fill(true), ...Array(5).fill(false)])
+})
+
+test('отметить все: только найденные, прежние отметки остаются', () => {
+  assert.deepEqual(markAll(['x'], ['a', 'b'], true), ['x', 'a', 'b'])
+  // Уже отмеченный не задваивается.
+  assert.deepEqual(markAll(['a'], ['a', 'b'], true), ['a', 'b'])
+  assert.deepEqual(markAll(['x', 'a', 'b'], ['a', 'b'], false), ['x'])
+  assert.deepEqual(markAll(['x'], [], true), ['x'])
 })

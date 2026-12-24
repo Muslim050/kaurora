@@ -1,6 +1,7 @@
-import { Pencil } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { Clapperboard, MapPin, Pencil } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
-import { Button } from '@/components/ui/Button'
+import { RowMenu } from '@/components/ui/RowMenu'
 import { SCREEN_STATE, type ScreenState } from '@/lib/screens'
 import { cn } from '@/lib/cn'
 import type { ScreenRow } from '@/lib/data/screens'
@@ -52,22 +53,89 @@ export function PickScreen({
   )
 }
 
-export function EditButton({
+export interface ScreenActionHandlers {
+  /** Нет — правка роли не положена. */
+  onEdit?: (id: string) => void
+  /** Поставить ролик на один этот экран. */
+  onAddVideo?: (id: string) => void
+}
+
+/** Меню «…» экрана. Карта доступна всем, остальное — кому положена правка. */
+export function ScreenMenu({
   screen,
   onEdit,
-}: {
-  screen: ScreenRow
-  onEdit: (id: string) => void
-}) {
+  onAddVideo,
+}: { screen: ScreenRow } & ScreenActionHandlers) {
+  const located = screen.lat !== null && screen.lng !== null
   return (
-    <Button
-      size="sm"
-      variant="secondary"
-      onClick={() => onEdit(screen.id)}
-      aria-label={`Изменить экран ${screen.name}`}
+    <RowMenu
+      label={`Действия: ${screen.name}`}
+      actions={[
+        ...(onEdit
+          ? [
+              {
+                label: 'Изменить',
+                icon: Pencil,
+                onClick: () => onEdit(screen.id),
+              },
+            ]
+          : []),
+        // На отключённом экране ролик не идёт.
+        ...(onAddVideo && screen.state !== 'disabled'
+          ? [
+              {
+                label: 'Добавить видео',
+                icon: Clapperboard,
+                onClick: () => onAddVideo(screen.id),
+              },
+            ]
+          : []),
+        {
+          label: located ? 'Показать на карте' : 'Координаты не указаны',
+          icon: MapPin,
+          href: `/screens/map?screen=${screen.id}`,
+          disabled: !located,
+        },
+      ]}
+    />
+  )
+}
+
+/** Отметить все найденные разом; часть отмечена — черта вместо галочки. */
+export function PickAll({
+  rows,
+  picked = [],
+  onPickAll,
+  children,
+}: {
+  /** Все найденные, не только страница. */
+  rows: ScreenRow[]
+  picked?: string[]
+  onPickAll: (ids: string[], on: boolean) => void
+  children?: ReactNode
+}) {
+  const ids = rows.filter((s) => s.state !== 'disabled').map((s) => s.id)
+  const count = ids.filter((id) => picked.includes(id)).length
+  const all = ids.length > 0 && count === ids.length
+  return (
+    <label
+      className={cn(
+        'flex items-center gap-2.5 text-[13px] font-semibold text-ink-soft',
+        ids.length ? 'cursor-pointer' : 'opacity-40',
+      )}
     >
-      <Pencil size={14} aria-hidden="true" />
-      Изменить
-    </Button>
+      <input
+        type="checkbox"
+        aria-label={`Отметить все найденные экраны: ${ids.length}`}
+        className="h-4 w-4 accent-[var(--color-indigo-500)]"
+        checked={all}
+        disabled={!ids.length}
+        ref={(el) => {
+          if (el) el.indeterminate = count > 0 && !all
+        }}
+        onChange={(e) => onPickAll(ids, e.target.checked)}
+      />
+      {children}
+    </label>
   )
 }

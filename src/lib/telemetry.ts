@@ -21,9 +21,15 @@ export function hash(value: string) {
   return h >>> 0
 }
 
+/** Стартовые экраны DEV-0001…0011: в макетах первые шесть онлайн. */
+const STARTER = /^DEV-00(0[1-9]|1[01])$/
+
 export function demoTelemetry(code: string, now: Date): Telemetry {
   const h = hash(code)
-  const online = h % 10 < 7
-  const secondsAgo = online ? h % 50 : (2 + (h % 70)) * 3600
+  const starter = STARTER.exec(code)
+  const online = starter ? Number(starter[1]) <= 6 : h % 10 < 7
+  // Стартовые пропали со связи сегодня: у них остаются показы за утро.
+  const offlineFor = starter ? 7200 + (h % 14400) : (2 + (h % 70)) * 3600
+  const secondsAgo = online ? h % 50 : offlineFor
   return { online, lastSeen: new Date(now.getTime() - secondsAgo * 1000) }
 }
