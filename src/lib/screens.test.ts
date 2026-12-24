@@ -1,0 +1,172 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import {
+  cityOptions,
+  formatCoordinates,
+  parseCoordinates,
+  projectPoints,
+  readScreen,
+  sameCity,
+  screenTotals,
+} from './screens'
+import { demoTelemetry } from './telemetry'
+
+const form = (over: Record<string, string> = {}) => {
+  const fd = new FormData()
+  const fields = {
+    name: 'Labzak',
+    code: 'DEV-0001',
+    city: 'Ташкент',
+    width: '312',
+    height: '624',
+    ...over,
+  }
+  for (const [k, v] of Object.entries(fields)) fd.set(k, v)
+  return fd
+}
+const errorsOf = (over: Record<string, string>) => {
+  const read = readScreen(form(over))
+  return read.ok ? [] : Object.keys(read.errors)
+}
+
+test('экран: верная форма, ID в верхнем регистре, без координат', () => {
+  const read = readScreen(form({ code: ' dev-0001 ', city: 'Ташкент  город' }))
+  assert.ok(read.ok)
+  assert.equal(read.values.code, 'DEV-0001')
+  assert.equal(read.values.city, 'Ташкент город')
+  assert.deepEqual([read.values.lat, read.values.lng], [null, null])
+})
+
+test('экран: пустые обязательные поля называют каждую ошибку', () => {
+  assert.deepEqual(errorsOf({ name: ' ', code: '', width: '', height: '' }), [
+    'name',
+    'code',
+    'width',
+    'height',
+  ])
+})
+
+test('экран: границы разрешения', () => {
+  for (const width of ['0', '-5', '312.5', '3e2', '20001', 'abc']) {
+    assert.deepEqual(errorsOf({ width }), ['width'], width)
+  }
+  for (const width of ['1', '20000']) {
+    assert.deepEqual(errorsOf({ width }), [], width)
+  }
+})
+
+test('экран: ID с кириллицей или пробелом не проходит', () => {
+  for (const code of ['ДЕВ-1', 'DEV 1', 'A', '-DEV']) {
+    assert.deepEqual(errorsOf({ code }), ['code'], code)
+  }
+})
+
+test('координаты: пара из карт, пусто и неверные записи', () => {
+  assert.deepEqual(parseCoordinates('41.3111, 69.2797'), {
+    lat: 41.3111,
+    lng: 69.2797,
+  })
+  assert.deepEqual(parseCoordinates('41.3 69.2'), { lat: 41.3, lng: 69.2 })
+  assert.equal(parseCoordinates('  '), null)
+  for (const bad of ['41,31', '41.3', '91.0, 69.2', '41.3, 181.0', 'центр']) {
+    assert.equal(parseCoordinates(bad), false, bad)
+  }
+})
+
+test('координаты: форма отдаёт пару на свои места или ошибку у поля', () => {
+  const read = readScreen(form({ coordinates: '41.3111, 69.2797' }))
+  assert.ok(read.ok)
+  assert.deepEqual([read.values.lat, read.values.lng], [41.3111, 69.2797])
+  assert.deepEqual(errorsOf({ coordinates: '41,31' }), ['coordinates'])
+})
+
+test('координаты: показанное в форме правки разбирается обратно', () => {
+  for (const raw of [
+    '41.0, 69.0',
+    '41.50, 69.0',
+    '0.0000001, 0.0',
+    '-41.311081, 69.240562',
+    '41.31108123456, 69.24',
+  ]) {
+    const first = parseCoordinates(raw)
+    assert.ok(first, raw)
+    assert.deepEqual(parseCoordinates(formatCoordinates(first)), first, raw)
+  }
+  assert.equal(formatCoordinates({ lat: null, lng: null }), '')
+})
+
+test('экран: границы длины ID', () => {
+  for (const [length, errors] of [
+    [2, []],
+    [40, []],
+    [41, ['code']],
+  ] as const) {
+    assert.deepEqual(errorsOf({ code: 'A'.repeat(length) }), errors)
+  }
+})
+
+test('города: регистр не раздваивает город, пустой не попадает', () => {
+  const of = (...cities: string[]) =>
+    cityOptions(cities.map((city) => ({ city })))
+  assert.deepEqual(of('ташкент', 'Ташкент', '', 'Чирчик'), [
+    'Ташкент',
+    'Чирчик',
+  ])
+  assert.deepEqual(of('Ташкент', 'ташкент'), ['Ташкент'])
+  assert.deepEqual(of('ташкент'), ['ташкент'])
+  assert.ok(sameCity('ташкент', 'Ташкент'))
+  assert.ok(!sameCity('Ташкент', 'Чирчик'))
+})
+
+test('итоги: отключённые не портят доступность', () => {
+  const rows = (['online', 'online', 'offline', 'disabled'] as const).map(
+    (state) => ({ state }),
+  )
+  assert.deepEqual(screenTotals(rows), {
+    total: 3,
+    online: 2,
+    offline: 1,
+    disabled: 1,
+    rate: 66.7,
+  })
+  assert.equal(screenTotals([]).rate, null)
+  assert.equal(screenTotals([{ state: 'disabled' }]).rate, null)
+})
+
+test('схема: север сверху, восток справа, всё внутри полей', () => {
+  const [north, east] = projectPoints(
+    [
+      { lat: 41.4, lng: 69.2 },
+      { lat: 41.2, lng: 69.6 },
+    ],
+    1.6,
+  )
+  assert.ok(north.y < east.y)
+  assert.ok(north.x < east.x)
+  for (const v of [north.x, north.y, east.x, east.y]) {
+    assert.ok(v >= 9.99 && v <= 90.01, String(v))
+  }
+})
+
+test('схема: один экран и два в одной точке — в центре, без NaN', () => {
+  const at = { lat: 41.3, lng: 69.2 }
+  assert.deepEqual(projectPoints([], 1.6), [])
+  for (const p of [
+    ...projectPoints([at], 1.6),
+    ...projectPoints([at, at], 1),
+  ]) {
+    assert.deepEqual([p.x, p.y], [50, 50])
+  }
+})
+
+test('демо-связь: постоянна для ID и не в будущем', () => {
+  const now = new Date('2026-12-24T10:00:00Z')
+  const codes = Array.from({ length: 11 }, (_, i) => `DEV-${1000 + i}`)
+  const all = codes.map((c) => demoTelemetry(c, now))
+  assert.deepEqual(
+    all,
+    codes.map((c) => demoTelemetry(c, now)),
+  )
+  assert.ok(all.every((t) => t.lastSeen <= now))
+  assert.ok(all.some((t) => t.online) && all.some((t) => !t.online))
+})

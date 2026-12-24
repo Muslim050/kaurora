@@ -4,6 +4,7 @@ import {
   CalendarDays,
   ClipboardList,
   GitCompareArrows,
+  MonitorPlay,
   Users,
   type LucideIcon,
 } from 'lucide-react'
@@ -23,6 +24,13 @@ export interface NavItem {
 }
 
 export const NAV: NavItem[] = [
+  {
+    href: '/screens',
+    label: 'Экраны',
+    description: 'LED-экраны сети: список, карта и связь',
+    icon: MonitorPlay,
+    roles: STAFF,
+  },
   {
     href: '/calendar',
     label: 'Календарь публикаций',

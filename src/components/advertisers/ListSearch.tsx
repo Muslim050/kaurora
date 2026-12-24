@@ -18,12 +18,17 @@ export function ListSearch({
   placeholder,
   found,
   total,
+  filtered = false,
+  onReset = () => onChange(''),
 }: {
   value: string
   onChange: (value: string) => void
   placeholder: string
   found: number
   total: number
+  /** Список сужен ещё и фильтрами — тогда сброс снимает и их. */
+  filtered?: boolean
+  onReset?: () => void
 }) {
   return (
     <>
@@ -59,14 +64,15 @@ export function ListSearch({
       {value && found === 0 && (
         <div className="flex flex-col items-center gap-3 border border-line bg-hatch px-6 py-14 text-center">
           <p className="text-sm text-ink-muted">
-            По запросу «{value.trim()}» ничего не нашлось.
+            По запросу «{value.trim()}»{filtered && ' с выбранными фильтрами'}{' '}
+            ничего не нашлось.
           </p>
           <button
             type="button"
-            onClick={() => onChange('')}
+            onClick={onReset}
             className="text-sm font-semibold text-indigo-600 underline-offset-2 hover:underline focus-ring"
           >
-            Сбросить поиск
+            {filtered ? 'Сбросить поиск и фильтры' : 'Сбросить поиск'}
           </button>
         </div>
       )}

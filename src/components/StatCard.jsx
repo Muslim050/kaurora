@@ -12,9 +12,9 @@ import { cn } from '@/lib/cn'
 export function StatCard({
   label,
   value,
-  delta,
+  delta = null,
   deltaTone = 'success',
-  spark,
+  spark = null,
   sparkColor = '#0E7745',
   icon: Icon,
   index = 0,
