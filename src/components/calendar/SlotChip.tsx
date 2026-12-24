@@ -37,7 +37,8 @@ export function SlotChip({
     >
       <span className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 @[240px]:grid-cols-[auto_minmax(0,1fr)_auto] @[240px]:py-px">
         <span className="font-bold tnum">{s.time}</span>
-        <span className="col-span-2 row-start-2 truncate font-semibold @[240px]:col-span-1 @[240px]:col-start-2 @[240px]:row-start-1">
+        {/* relative — иначе скрытая подпись формата расширяет всю сетку. */}
+        <span className="relative col-span-2 row-start-2 truncate font-semibold @[240px]:col-span-1 @[240px]:col-start-2 @[240px]:row-start-1">
           {slotText(s, ownBrand)}
           <span className="sr-only font-normal @[420px]:not-sr-only">
             {' '}

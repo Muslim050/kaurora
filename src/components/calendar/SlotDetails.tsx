@@ -185,7 +185,7 @@ export function SlotDetails({
         <div className="space-y-4">
           {/* Сводка: время крупно, формат его цветом. */}
           <div
-            className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3.5 sm:flex-nowrap"
+            className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl px-4 py-3.5 sm:flex-nowrap"
             style={{ background: slot.color, color: textOn(slot.color) }}
           >
             <span className="font-display text-[34px] font-bold leading-none tnum">

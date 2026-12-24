@@ -445,7 +445,7 @@ function Card({
       type="button"
       onClick={onOpen}
       className={cn(
-        '@container block w-full px-2.5 py-2 text-left transition-[filter] hover:brightness-95 focus-ring',
+        '@container block w-full rounded-lg px-2.5 py-2 text-left transition-[filter] hover:brightness-95 focus-ring',
         look.className,
       )}
       style={look.style}

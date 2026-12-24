@@ -132,7 +132,7 @@ export function FormatFields({
                 className="peer sr-only"
               />
               <span
-                className="flex h-10 items-center justify-center text-[11px] font-semibold ring-offset-2 ring-offset-surface transition-shadow peer-checked:ring-2 peer-checked:ring-ink peer-focus-visible:ring-2 peer-focus-visible:ring-indigo-500"
+                className="flex h-10 items-center justify-center rounded-md text-[11px] font-semibold ring-offset-2 ring-offset-surface transition-shadow peer-checked:ring-2 peer-checked:ring-ink peer-focus-visible:ring-2 peer-focus-visible:ring-indigo-500"
                 style={{ background: c.value, color: textOn(c.value) }}
               >
                 {c.value !== initial?.color && takenColors.includes(c.value)

@@ -49,7 +49,7 @@ export function OrdersTable({
                   'border-b border-line bg-ink/[0.05] px-2.5 py-3 text-left text-[13px] font-bold text-ink',
                   i === 0 && 'pl-4',
                   (h === 'Остаток' || h === 'Договор') && 'text-right',
-                  h === 'Договор' && 'hidden pr-4 min-[1584px]:table-cell',
+                  h === 'Договор' && 'hidden pr-4 min-[1344px]:table-cell',
                 )}
               >
                 {h}
@@ -144,7 +144,7 @@ export function OrdersTable({
                 <td className="whitespace-nowrap px-2.5 py-3">
                   <OrderStatus status={b.status} />
                 </td>
-                <td className="hidden whitespace-nowrap py-3 pl-2.5 pr-4 text-right min-[1584px]:table-cell font-mono text-xs text-ink-muted">
+                <td className="hidden whitespace-nowrap py-3 pl-2.5 pr-4 text-right min-[1344px]:table-cell font-mono text-xs text-ink-muted">
                   {b.contractNumber ? `№ ${b.contractNumber}` : '—'}
                 </td>
               </tr>
