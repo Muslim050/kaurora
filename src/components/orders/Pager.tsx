@@ -4,7 +4,7 @@ import { cn } from '@/lib/cn'
 import { pageNumbers } from '@/lib/paginate'
 
 const button =
-  'flex h-9 min-w-9 items-center justify-center rounded-md border px-2 focus-ring disabled:opacity-40'
+  'flex h-9 min-w-9 items-center justify-center rounded-md border px-2 focus-ring aria-disabled:opacity-40'
 const idle = 'border-line bg-surface hover:border-ink/60'
 
 export const PAGE_SIZES = [10, 25, 50]
@@ -38,8 +38,9 @@ export function Pager({
           <button
             type="button"
             aria-label="Предыдущая страница"
-            disabled={page <= 1}
-            onClick={() => onPage(page - 1)}
+            // Не disabled: на краю списка кнопка потеряла бы фокус.
+            aria-disabled={page <= 1 || undefined}
+            onClick={() => page > 1 && onPage(page - 1)}
             className={cn(button, idle)}
           >
             <ChevronLeft size={16} />
@@ -72,8 +73,8 @@ export function Pager({
           <button
             type="button"
             aria-label="Следующая страница"
-            disabled={page >= pages}
-            onClick={() => onPage(page + 1)}
+            aria-disabled={page >= pages || undefined}
+            onClick={() => page < pages && onPage(page + 1)}
             className={cn(button, idle)}
           >
             <ChevronRight size={16} />

@@ -187,3 +187,10 @@ test('отметить все: только найденные, прежние �
   assert.deepEqual(markAll(['x', 'a', 'b'], ['a', 'b'], false), ['x'])
   assert.deepEqual(markAll(['x'], [], true), ['x'])
 })
+
+test('демо-связь: обрыв не сдвигается от обновления к обновлению', () => {
+  const at = (time: string) =>
+    demoTelemetry('DEV-0008', new Date(`2026-12-24T${time}+05:00`)).lastSeen
+  assert.deepEqual(at('14:00:00'), at('18:30:00'))
+  assert.ok(at('00:30:00') < new Date('2026-12-24T00:00:00+05:00'))
+})

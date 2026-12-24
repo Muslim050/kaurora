@@ -22,7 +22,7 @@ export interface ScreenListProps extends ScreenActionHandlers {
   onPick?: (ids: string[], on: boolean) => void
 }
 
-const cell = 'py-2.5 align-middle'
+const cell = 'py-1.5 align-middle'
 
 export function ScreenTable({
   rows,

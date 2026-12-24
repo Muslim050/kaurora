@@ -28,8 +28,22 @@ export function demoTelemetry(code: string, now: Date): Telemetry {
   const h = hash(code)
   const starter = STARTER.exec(code)
   const online = starter ? Number(starter[1]) <= 6 : h % 10 < 7
-  // Стартовые пропали со связи сегодня: у них остаются показы за утро.
-  const offlineFor = starter ? 7200 + (h % 14400) : (2 + (h % 70)) * 3600
-  const secondsAgo = online ? h % 50 : offlineFor
-  return { online, lastSeen: new Date(now.getTime() - secondsAgo * 1000) }
+  // Без связи — с одного и того же момента, иначе он бежал бы вместе с часами.
+  // Стартовые пропали утром последнего дня, остальные ещё раньше.
+  const daysAgo = starter ? 0 : h % 3
+  const lastSeen = online
+    ? new Date(now.getTime() - (h % 50) * 1000)
+    : new Date(lastTimeOf(MORNING + (h % (4 * HOUR)), now) - daysAgo * DAY)
+  return { online, lastSeen }
+}
+
+const HOUR = 3_600_000
+const DAY = 24 * HOUR
+/** Семь утра по Ташкенту (UTC+5) — от полуночи UTC. */
+const MORNING = 2 * HOUR
+
+/** Когда это время суток было в последний раз. */
+function lastTimeOf(time: number, now: Date) {
+  const at = Math.floor(now.getTime() / DAY) * DAY + time
+  return at <= now.getTime() ? at : at - DAY
 }

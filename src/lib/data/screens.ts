@@ -11,10 +11,7 @@ import { demoTelemetry } from '@/lib/telemetry'
 /** Экраны сети со связью (пока демо). Один запрос на рендер. */
 export const listScreens = cache(async () => {
   await requireRole(STAFF)
-  const rows = await getDb()
-    .select()
-    .from(screens)
-    .orderBy(asc(screens.name), asc(screens.code))
+  const rows = await getDb().select().from(screens).orderBy(asc(screens.code))
   const now = new Date()
   return rows.map((s) => {
     const { online, lastSeen } = demoTelemetry(s.code, now)

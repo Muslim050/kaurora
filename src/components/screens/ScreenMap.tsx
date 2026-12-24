@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ExternalLink, Monitor } from 'lucide-react'
 import { cn } from '@/lib/cn'
 import type { ScreenRow } from '@/lib/data/screens'
@@ -97,6 +97,15 @@ export function ScreenMap({
   const [picked, setPicked] = useState(initial)
   const located = rows.filter(isLocated)
   const lost = rows.filter((s) => !isLocated(s))
+  const list = useRef<HTMLUListElement>(null)
+  // Строку выбранного экрана показываем внутри списка, страницу не двигаем.
+  useEffect(() => {
+    const box = list.current
+    const row = box?.querySelector<HTMLElement>('[data-picked]')
+    if (box && row) {
+      box.scrollTop = row.offsetTop - (box.clientHeight - row.clientHeight) / 2
+    }
+  }, [picked])
   const toggle = (id: string) => setPicked((p) => (p === id ? null : id))
 
   return (
@@ -106,7 +115,7 @@ export function ScreenMap({
           <CityFilter cities={cities} value={city} onChange={setCity} />
         </div>
       )}
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,max(512px,calc((100dvh-280px)*1.6)))_minmax(300px,1fr)]">
         <section className="min-w-0">
           <ScreenPins rows={located} picked={picked} onPick={toggle} />
           <p className="mt-2 text-xs text-ink-muted">
@@ -116,10 +125,14 @@ export function ScreenMap({
 
         <aside className="min-w-0 space-y-5">
           {located.length > 0 && (
-            <ul className="overflow-hidden rounded-xl border border-line bg-surface">
+            <ul
+              ref={list}
+              className="relative overflow-y-auto rounded-xl border border-line bg-surface lg:max-h-[max(320px,calc(100dvh-280px))]"
+            >
               {located.map((s) => (
                 <li
                   key={s.id}
+                  data-picked={s.id === picked || undefined}
                   className={cn(
                     'flex items-start gap-2 border-b border-line px-3 py-2.5 last:border-b-0',
                     s.id === picked && 'bg-indigo-50',
