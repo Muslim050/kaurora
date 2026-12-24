@@ -6,6 +6,7 @@ import { CloudUpload, Download, FileText, X } from 'lucide-react'
 import { cn } from '@/lib/cn'
 import {
   MAX_FILE_BYTES,
+  SCREEN_VIDEO_TYPES,
   fileHref,
   formatBytes,
   type AttachedFile,
@@ -21,9 +22,29 @@ interface FileDropProps {
   defaultValue?: AttachedFile | null
   hint?: string
   invalid?: boolean
-  /** Только картинки — для логотипа: 'image/*'. */
-  accept?: 'image/*'
+  /** Только картинки — для логотипа, только MP4 и MOV — для экранов. */
+  accept?: keyof typeof ONLY
   maxBytes?: number
+  /**
+   * Новый файл загружен или убран (null). Пока обработчик не закончит,
+   * файл считается загружаемым — форма его дождётся.
+   */
+  onPicked?: (file: File | null) => void | Promise<void>
+}
+
+const ONLY = {
+  'image/*': {
+    fits: (f: File) => f.type.startsWith('image/'),
+    error: 'Нужна картинка',
+  },
+  'video/mp4,video/quicktime': {
+    // Без типа файл приходит там, где система не знает расширения .mov.
+    fits: (f: File) =>
+      f.type
+        ? SCREEN_VIDEO_TYPES.includes(f.type)
+        : /\.(mp4|mov)$/i.test(f.name),
+    error: 'Нужно видео MP4 или MOV',
+  },
 }
 
 /** Безопасное имя для пути: буквы, цифры, точка, дефис. Кириллица остаётся. */
@@ -42,9 +63,12 @@ export function FileDrop({
   invalid,
   accept,
   maxBytes = MAX_FILE_BYTES,
+  onPicked,
 }: FileDropProps) {
   const [file, setFile] = useState<AttachedFile | null>(defaultValue)
   const [progress, setProgress] = useState<number | null>(null)
+  // Файл уже загружен, идёт onPicked — отменять нечего.
+  const [finishing, setFinishing] = useState(false)
   const [error, setError] = useState('')
   const [dragging, setDragging] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -54,8 +78,8 @@ export function FileDrop({
 
   const start = async (picked: File) => {
     setError('')
-    if (accept && !picked.type.startsWith('image/')) {
-      setError('Нужна картинка')
+    if (accept && !ONLY[accept].fits(picked)) {
+      setError(ONLY[accept].error)
       return
     }
     if (picked.size > maxBytes) {
@@ -74,6 +98,10 @@ export function FileDrop({
         onUploadProgress: ({ percentage }) =>
           setProgress(Math.round(percentage)),
       })
+      if (onPicked) {
+        setFinishing(true)
+        await onPicked(picked)
+      }
       setFile({
         name: picked.name,
         pathname: blob.pathname,
@@ -91,6 +119,7 @@ export function FileDrop({
       }
     } finally {
       setProgress(null)
+      setFinishing(false)
       abortRef.current = null
     }
   }
@@ -160,7 +189,10 @@ export function FileDrop({
           </button>
           <button
             type="button"
-            onClick={() => setFile(null)}
+            onClick={() => {
+              setFile(null)
+              void onPicked?.(null)
+            }}
             aria-label="Убрать файл"
             className="flex h-8 w-8 items-center justify-center text-ink-muted hover:bg-danger/8 hover:text-danger focus-ring"
           >
@@ -200,19 +232,21 @@ export function FileDrop({
           {uploading ? (
             <div className="w-full max-w-xs space-y-2">
               <p className="text-sm font-semibold text-ink tnum">
-                Загружаем… {progress} %
+                {finishing ? 'Читаем файл…' : `Загружаем… ${progress} %`}
               </p>
               <Progress value={progress} />
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  abortRef.current?.abort()
-                }}
-                className="text-xs font-semibold text-ink-muted hover:text-danger"
-              >
-                Отменить
-              </button>
+              {!finishing && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    abortRef.current?.abort()
+                  }}
+                  className="text-xs font-semibold text-ink-muted hover:text-danger"
+                >
+                  Отменить
+                </button>
+              )}
             </div>
           ) : (
             <>

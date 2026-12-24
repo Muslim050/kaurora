@@ -15,13 +15,14 @@ export interface AttachedFile {
 
 /** Папки хранилища — по сущностям. Загрузка в другие запрещена. */
 // formats — превью форматов, logos — логотипы брендов: их видит любой вошедший.
-// facts — скриншоты публикаций для стыковки.
+// facts — скриншоты публикаций для стыковки. videos — ролики для экранов.
 export const FILE_FOLDERS = [
   'contracts',
   'bookings',
   'formats',
   'logos',
   'facts',
+  'videos',
 ] as const
 export type FileFolder = (typeof FILE_FOLDERS)[number]
 
@@ -42,6 +43,27 @@ export const ALLOWED_CONTENT_TYPES = [
   'image/*',
   'video/*',
 ]
+
+/** Ролик для экрана: MP4 или MOV. */
+export const SCREEN_VIDEO_TYPES = ['video/mp4', 'video/quicktime']
+
+/** Что и какого размера можно загрузить по этому пути. */
+export function uploadLimits(pathname: string) {
+  const logo = pathname.startsWith('logos/')
+  // Логотипы и скриншоты — только картинки.
+  if (logo || pathname.startsWith('facts/')) {
+    return {
+      allowedContentTypes: ['image/*'],
+      maximumSizeInBytes: logo ? 5 * 1024 * 1024 : MAX_SCREENSHOT_BYTES,
+    }
+  }
+  return {
+    allowedContentTypes: pathname.startsWith('videos/')
+      ? SCREEN_VIDEO_TYPES
+      : ALLOWED_CONTENT_TYPES,
+    maximumSizeInBytes: MAX_FILE_BYTES,
+  }
+}
 
 export const fileHref = (
   file: Pick<AttachedFile, 'pathname' | 'name'>,

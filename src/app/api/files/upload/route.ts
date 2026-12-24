@@ -1,12 +1,7 @@
 import { NextResponse } from 'next/server'
 import { handleUpload, type HandleUploadBody } from '@vercel/blob/client'
 import { getCurrentUser } from '@/lib/auth'
-import {
-  ALLOWED_CONTENT_TYPES,
-  FILE_FOLDERS,
-  MAX_FILE_BYTES,
-  MAX_SCREENSHOT_BYTES,
-} from '@/lib/files'
+import { FILE_FOLDERS, uploadLimits } from '@/lib/files'
 import { isEditor } from '@/lib/roles'
 
 /**
@@ -40,16 +35,8 @@ export async function POST(request: Request) {
         if (!inFolder || pathname.includes('..')) {
           throw new Error('Недопустимый путь файла')
         }
-        // Логотипы и скриншоты — только картинки.
-        const logo = pathname.startsWith('logos/')
-        const image = logo || pathname.startsWith('facts/')
         return {
-          allowedContentTypes: image ? ['image/*'] : ALLOWED_CONTENT_TYPES,
-          maximumSizeInBytes: logo
-            ? 5 * 1024 * 1024
-            : image
-              ? MAX_SCREENSHOT_BYTES
-              : MAX_FILE_BYTES,
+          ...uploadLimits(pathname),
           // Одинаковые имена файлов не перезаписывают друг друга.
           addRandomSuffix: true,
         }

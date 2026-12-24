@@ -11,10 +11,11 @@ import { readScreen } from '@/lib/screens'
 
 const TAKEN = { errors: { code: 'Экран с таким ID уже есть' } }
 
-/** Список и карта — вкладки одного раздела. */
+/** Список и карта — вкладки одного раздела; в «Контенте» экраны выбирают. */
 const refresh = () => {
   revalidatePath('/screens')
   revalidatePath('/screens/map')
+  revalidatePath('/content')
 }
 
 export async function createScreen(

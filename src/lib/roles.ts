@@ -46,6 +46,8 @@ export const PERMISSIONS: {
 }[] = [
   { label: 'Смотреть экраны', roles: STAFF },
   { label: 'Добавлять и менять экраны', roles: EDITORS },
+  { label: 'Смотреть ролики', roles: STAFF },
+  { label: 'Добавлять, менять и удалять ролики', roles: EDITORS },
   { label: 'Смотреть календарь и заказы', roles: STAFF, own: ['advertiser'] },
   { label: 'Бронировать слоты', roles: EDITORS, own: ['advertiser'] },
   {

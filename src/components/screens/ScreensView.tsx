@@ -1,7 +1,11 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { Clapperboard } from 'lucide-react'
 import { ListSearch, matches } from '@/components/advertisers/ListSearch'
+import type { BrandOption } from '@/components/content/VideoFields'
+import { NewVideoDrawer } from '@/components/content/VideoForm'
+import { Button } from '@/components/ui/Button'
 import { ListOrGrid } from '@/components/ui/ListOrGrid'
 import { SelectField } from '@/components/ui/SelectField'
 import type { ScreenRow } from '@/lib/data/screens'
@@ -11,14 +15,17 @@ import { EditScreenDrawer } from './ScreenForm'
 import { ScreenGrid } from './ScreenGrid'
 import { ScreenTable } from './ScreenTable'
 
-/** Экраны таблицей или карточками: поиск, статус, город, правка. */
+/** Экраны таблицей или карточками: поиск, статус, город, правка, ролик. */
 export function ScreensView({
   rows,
   cities,
+  brands,
   canEdit,
 }: {
   rows: ScreenRow[]
   cities: string[]
+  /** Бренды для формы ролика. */
+  brands: BrandOption[]
   canEdit: boolean
 }) {
   const [query, setQuery] = useState('')
@@ -33,6 +40,14 @@ export function ScreensView({
   const [editing, setEditing] = useState({ id: '', open: false, round: 0 })
   const edited = rows.find((s) => s.id === editing.id)
 
+  const [marked, setMarked] = useState<string[]>([])
+  // Отмеченный экран могли отключить — на него ролик уже не поставить.
+  const picked = rows
+    .filter((s) => s.state !== 'disabled' && marked.includes(s.id))
+    .map((s) => s.id)
+  const [adding, setAdding] = useState({ open: false, round: 0 })
+  const addButton = useRef<HTMLButtonElement>(null)
+
   const inFilters = rows.filter(
     (s) =>
       (state === ALL || s.state === state) &&
@@ -46,6 +61,11 @@ export function ScreensView({
     onEdit: canEdit
       ? (id: string) =>
           setEditing((e) => ({ id, open: true, round: e.round + 1 }))
+      : undefined,
+    picked,
+    onPick: canEdit
+      ? (id: string, on: boolean) =>
+          setMarked((m) => (on ? [...m, id] : m.filter((x) => x !== id)))
       : undefined,
   }
 
@@ -79,6 +99,40 @@ export function ScreensView({
           resetFilters()
         }}
       />
+      {canEdit && (
+        <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 border border-line bg-surface px-4 py-3">
+          <p role="status" className="text-[13px] text-ink-soft tnum">
+            {picked.length
+              ? `Отмечено экранов: ${picked.length}`
+              : 'Отметьте экраны, чтобы поставить на них ролик.'}
+          </p>
+          {picked.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setMarked([])
+                // Сама кнопка исчезнет — фокус не должен пропасть с ней.
+                addButton.current?.focus()
+              }}
+              className="text-[13px] font-semibold text-indigo-600 underline-offset-2 hover:underline focus-ring"
+            >
+              Снять отметки
+            </button>
+          )}
+          <Button
+            ref={addButton}
+            size="sm"
+            variant="secondary"
+            className="ml-auto"
+            onClick={() =>
+              setAdding((a) => ({ open: true, round: a.round + 1 }))
+            }
+          >
+            <Clapperboard size={15} aria-hidden="true" />
+            Добавить видео
+          </Button>
+        </div>
+      )}
       {found.length > 0 && (
         <ListOrGrid
           storageKey="screens-grid"
@@ -99,6 +153,17 @@ export function ScreensView({
             Показать все экраны
           </button>
         </div>
+      )}
+      {canEdit && (
+        <NewVideoDrawer
+          brands={brands}
+          screens={rows}
+          screenIds={picked}
+          open={adding.open}
+          onClose={() => setAdding((a) => ({ ...a, open: false }))}
+          round={adding.round}
+          onSaved={() => setMarked([])}
+        />
       )}
       {edited && (
         <EditScreenDrawer

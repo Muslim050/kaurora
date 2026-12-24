@@ -2,6 +2,7 @@ import {
   BookOpen,
   Building2,
   CalendarDays,
+  Clapperboard,
   ClipboardList,
   GitCompareArrows,
   MonitorPlay,
@@ -29,6 +30,13 @@ export const NAV: NavItem[] = [
     label: 'Экраны',
     description: 'LED-экраны сети: список, карта и связь',
     icon: MonitorPlay,
+    roles: STAFF,
+  },
+  {
+    href: '/content',
+    label: 'Контент',
+    description: 'Ролики брендов и экраны, на которых они идут',
+    icon: Clapperboard,
     roles: STAFF,
   },
   {
