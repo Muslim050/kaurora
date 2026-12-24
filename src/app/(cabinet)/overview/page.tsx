@@ -23,7 +23,7 @@ export default function Page() {
           href="/api/analytics/export"
           download
           title="Скачать показы за сегодня"
-          className="flex h-11 items-center justify-center gap-2 border border-ink/20 bg-surface px-4 text-sm font-semibold text-ink transition-colors hover:border-ink focus-ring"
+          className="flex h-11 items-center justify-center gap-2 rounded-md border border-ink/25 bg-surface px-4 text-sm font-semibold text-ink transition-colors hover:border-ink focus-ring"
         >
           <Download size={16} aria-hidden="true" />
           Отчёт за сегодня

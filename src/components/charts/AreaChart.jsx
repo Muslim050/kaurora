@@ -21,7 +21,7 @@ export function AreaChart({
   data = [],
   labels = [],
   height = 240,
-  color = '#0E7745',
+  color = 'var(--color-indigo-500)',
   formatValue = (v) => v,
   className,
 }) {
@@ -66,7 +66,7 @@ export function AreaChart({
         >
           <defs>
             <linearGradient id={`fill-${gid}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={color} stopOpacity="0.16" />
+              <stop offset="0%" stopColor={color} stopOpacity="0.45" />
               <stop offset="100%" stopColor={color} stopOpacity="0.04" />
             </linearGradient>
           </defs>
@@ -92,8 +92,8 @@ export function AreaChart({
             fill="none"
             stroke={color}
             strokeWidth="2"
-            strokeLinecap="square"
-            strokeLinejoin="miter"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
 
           {/* Подписи оси X */}
@@ -113,13 +113,12 @@ export function AreaChart({
 
           {/* Точка последнего значения */}
           {hp == null && points.length > 0 && (
-            <rect
-              x={points[points.length - 1].x - 4}
-              y={points[points.length - 1].y - 4}
-              width="8"
-              height="8"
-              fill={color}
-              stroke="white"
+            <circle
+              cx={points[points.length - 1].x}
+              cy={points[points.length - 1].y}
+              r="4"
+              fill="white"
+              stroke={color}
               strokeWidth="2"
             />
           )}
@@ -137,13 +136,12 @@ export function AreaChart({
                 strokeDasharray="4 4"
                 opacity="0.5"
               />
-              <rect
-                x={hp.x - 5}
-                y={hp.y - 5}
-                width="10"
-                height="10"
-                fill={color}
-                stroke="white"
+              <circle
+                cx={hp.x}
+                cy={hp.y}
+                r="5"
+                fill="white"
+                stroke={color}
                 strokeWidth="2"
               />
             </>
@@ -154,7 +152,7 @@ export function AreaChart({
       {/* Тултип */}
       {hp && (
         <div
-          className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full bg-forest px-3 py-1.5 text-white shadow-lift"
+          className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full rounded-md bg-forest-soft px-3 py-1.5 text-white shadow-lift"
           style={{ left: hp.x, top: hp.y - 10 }}
         >
           <div className="font-mono text-[9.5px] uppercase tracking-wider text-white/55">

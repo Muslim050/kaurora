@@ -25,7 +25,7 @@ const logoPadding: Record<AvatarSize, string> = {
  */
 export function Avatar({
   name = '',
-  color = '#0E7745',
+  color = '#FF6A00',
   size = 'md',
   className,
   children,
@@ -44,7 +44,7 @@ export function Avatar({
     return (
       <span
         className={cn(
-          'inline-flex shrink-0 items-center justify-center overflow-hidden bg-white ring-1 ring-black/5',
+          'inline-flex shrink-0 items-center justify-center overflow-hidden bg-white ring-1 ring-white/10',
           sizes[size],
           className,
         )}
@@ -65,7 +65,7 @@ export function Avatar({
   return (
     <span
       className={cn(
-        'inline-flex shrink-0 items-center justify-center font-semibold ring-1 ring-black/5',
+        'inline-flex shrink-0 items-center justify-center font-semibold ring-1 ring-white/10',
         sizes[size],
         className,
       )}

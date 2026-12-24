@@ -44,8 +44,8 @@ export function ErrorScreen({
 /** Ссылка в облике кнопки: основная и обычная. */
 export const linkButton = (primary = false) =>
   cn(
-    'inline-flex h-11 items-center justify-center gap-2 px-5 text-[13.5px] font-bold transition-colors focus-ring',
+    'inline-flex h-11 rounded-md items-center justify-center gap-2 px-5 text-[13.5px] font-bold transition-colors focus-ring',
     primary
-      ? 'bg-indigo-500 text-white shadow-inset hover:bg-indigo-600'
-      : 'border border-ink/20 bg-surface text-ink hover:border-ink',
+      ? 'bg-indigo-500 text-white hover:bg-indigo-400'
+      : 'border border-ink/25 bg-surface text-ink hover:border-ink/60',
   )

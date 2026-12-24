@@ -1,14 +1,14 @@
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/cn'
 
-// Бейдж — прямоугольная «табличка» с тонкой рамкой в цвет статуса.
+// Бейдж — пилюля: тёмная подложка в цвет статуса, точка яркая.
 const tones = {
-  success: 'bg-success/8 text-success border-success/25',
+  success: 'bg-success/20 text-success border-success/30',
   warning: 'bg-warning/10 text-warning border-warning/30',
-  danger: 'bg-danger/8 text-danger border-danger/25',
+  danger: 'bg-danger/20 text-danger border-danger/35',
   indigo: 'bg-indigo-50 text-indigo-700 border-indigo-200',
-  info: 'bg-info/8 text-info border-info/25',
-  muted: 'bg-ink/[0.04] text-ink-soft border-ink/12',
+  info: 'bg-info/14 text-info border-info/25',
+  muted: 'bg-ink/[0.07] text-ink-soft border-ink/12',
   lime: 'bg-lime-50 text-lime-600 border-lime-200',
 }
 
@@ -28,12 +28,12 @@ export function Badge({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-sm border px-2 py-[3px] text-[11.5px] font-semibold leading-tight',
+        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-[3px] text-[11.5px] font-semibold leading-tight',
         tones[tone] ?? tones.muted,
         className,
       )}
     >
-      {dot && <span className="h-1.5 w-1.5 shrink-0 bg-current" />}
+      {dot && <span className="h-2 w-2 shrink-0 rounded-full bg-current" />}
       {children}
     </span>
   )

@@ -24,7 +24,10 @@ export function OrdersTable({
 }) {
   return (
     <div
-      className={cn('overflow-x-auto border border-line bg-surface', className)}
+      className={cn(
+        'overflow-x-auto rounded-xl border border-line bg-surface',
+        className,
+      )}
     >
       <table className="w-full border-collapse text-sm">
         <thead>

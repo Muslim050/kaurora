@@ -293,9 +293,9 @@ export function OrdersView({
               {f.label}
               <span
                 className={cn(
-                  'min-w-5 px-1.5 py-px text-center font-mono text-[11px] tnum',
+                  'min-w-5 rounded-full px-1.5 py-px text-center font-mono text-[11px] tnum',
                   on
-                    ? 'bg-forest text-white'
+                    ? 'bg-indigo-500 text-white'
                     : fresh
                       ? 'bg-lime-300 text-forest'
                       : 'bg-ink/6 text-ink-soft',
@@ -353,7 +353,7 @@ export function OrdersView({
       </div>
 
       {rows.length === 0 ? (
-        <div className="flex flex-col items-center gap-4 border border-line bg-hatch px-5 py-14 text-center">
+        <div className="flex flex-col items-center gap-4 rounded-xl border border-line bg-hatch px-5 py-14 text-center">
           <p className="text-sm text-ink-muted">
             {filtered
               ? 'Под эти условия публикаций нет.'

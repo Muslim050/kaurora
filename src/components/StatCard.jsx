@@ -5,9 +5,17 @@ import { Card } from '@/components/ui/Card'
 import { Sparkline } from '@/components/charts/Sparkline'
 import { cn } from '@/lib/cn'
 
+// Цвет иконки и цифры: онлайн — зелёный, офлайн — красный.
+const TONES = {
+  default: { icon: 'text-ink-soft', value: 'text-ink' },
+  accent: { icon: 'text-indigo-500', value: 'text-ink' },
+  success: { icon: 'text-success', value: 'text-success' },
+  danger: { icon: 'text-danger', value: 'text-danger' },
+}
+
 /**
- * Показатель-«табло»: подпись моноширинным капсом сверху, крупная цифра
- * Montserrat снизу, изменение — табличкой справа.
+ * Показатель: крупная контурная иконка слева, справа подпись и под ней
+ * цифра Montserrat, изменение — пилюлей в углу.
  */
 export function StatCard({
   label,
@@ -15,12 +23,15 @@ export function StatCard({
   delta = null,
   deltaTone = 'success',
   spark = null,
-  sparkColor = '#0E7745',
+  sparkColor = 'var(--color-indigo-500)',
   icon: Icon,
+  /** @type {'default' | 'accent' | 'success' | 'danger'} */
+  tone = 'default',
   index = 0,
 }) {
   return (
     <motion.div
+      className="min-w-0"
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{
@@ -29,44 +40,47 @@ export function StatCard({
         ease: [0.2, 0.9, 0.3, 1],
       }}
     >
-      <Card hover className="relative p-5">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-2 text-ink-muted">
-            {Icon && (
-              <span className="flex h-7 w-7 items-center justify-center bg-indigo-50 text-indigo-600">
-                <Icon size={15} strokeWidth={2} />
-              </span>
+      <Card hover className="relative flex h-full items-center p-4 sm:px-6">
+        {Icon && (
+          <Icon
+            strokeWidth={1.75}
+            aria-hidden="true"
+            className={cn(
+              'mr-3 h-7 w-7 shrink-0 sm:mr-6 sm:h-11 sm:w-11',
+              TONES[tone].icon,
             )}
-            <span className="eyebrow">{label}</span>
-          </div>
-          {delta != null && (
-            <span
-              className={cn(
-                'tnum border px-1.5 py-px font-mono text-[10.5px] font-semibold',
-                deltaTone === 'success'
-                  ? 'border-success/25 bg-success/8 text-success'
-                  : 'border-danger/25 bg-danger/8 text-danger',
-              )}
-            >
-              {delta}
-            </span>
-          )}
-        </div>
-        <div className="mt-5 flex items-end justify-between gap-2">
-          <span className="whitespace-nowrap font-display text-[22px] font-bold leading-none tracking-[-0.02em] text-ink tnum sm:text-[26px]">
+          />
+        )}
+        <div className="min-w-0 flex-1">
+          <p className="text-[13px] font-medium leading-tight text-ink-soft sm:text-sm">
+            {label}
+          </p>
+          <p
+            className={cn(
+              'mt-1.5 whitespace-nowrap font-display text-[22px] font-bold leading-none tracking-[-0.02em] tnum sm:text-[30px]',
+              TONES[tone].value,
+            )}
+          >
             {value}
-          </span>
-          {spark && (
-            <div className="mb-0.5 hidden shrink-0 sm:block">
-              <Sparkline
-                data={spark}
-                color={sparkColor}
-                width={72}
-                height={32}
-              />
-            </div>
-          )}
+          </p>
         </div>
+        {delta != null && (
+          <span
+            className={cn(
+              'absolute right-3 top-3 rounded-full border px-1.5 py-px font-mono text-[10.5px] font-semibold tnum',
+              deltaTone === 'success'
+                ? 'border-success/30 bg-success/20 text-success'
+                : 'border-danger/35 bg-danger/20 text-danger',
+            )}
+          >
+            {delta}
+          </span>
+        )}
+        {spark && (
+          <div className="ml-2 hidden shrink-0 self-end sm:block">
+            <Sparkline data={spark} color={sparkColor} width={72} height={32} />
+          </div>
+        )}
       </Card>
     </motion.div>
   )

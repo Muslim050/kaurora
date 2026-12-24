@@ -17,7 +17,7 @@ const isActive = (pathname: string, href: string) =>
 
 /**
  * Боковое меню на широком экране: логотип и разделы столбцом. Держится
- * на месте при прокрутке страницы; выбранный раздел залит изумрудом.
+ * на месте при прокрутке страницы; выбранный раздел залит оранжевым.
  */
 export function Sidebar() {
   const items = useNavItems()
@@ -30,7 +30,7 @@ export function Sidebar() {
         href={home}
         className="flex h-16 shrink-0 items-center border-b border-forest-line px-5 focus-ring"
       >
-        <Logo size={36} inverted />
+        <Logo size={36} />
       </Link>
 
       <nav

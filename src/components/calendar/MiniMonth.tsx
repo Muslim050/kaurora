@@ -100,7 +100,7 @@ export function MiniMonth({
               >
                 <span
                   className={cn(
-                    'flex h-6 w-6 items-center justify-center',
+                    'flex h-6 w-6 rounded-md items-center justify-center',
                     isToday && 'bg-indigo-500 font-bold text-white',
                   )}
                 >

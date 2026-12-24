@@ -37,7 +37,7 @@ export function ViewSwitch({
       <div
         role="group"
         aria-label="Вид списка"
-        className="flex border border-ink/20 bg-surface"
+        className="flex rounded-lg border border-ink/25 bg-surface p-1"
       >
         <Mode
           icon={List}
@@ -74,9 +74,9 @@ function Mode({
       title={label}
       onClick={onClick}
       className={cn(
-        'flex h-9 items-center gap-2 px-2.5 text-[13px] font-semibold transition-colors focus-ring sm:px-3',
+        'flex h-8 items-center rounded-md gap-2 px-2.5 text-[13px] font-semibold transition-colors focus-ring sm:px-3',
         on
-          ? 'bg-forest text-white'
+          ? 'bg-indigo-500 text-white'
           : 'text-ink-soft hover:bg-ink/6 hover:text-ink',
       )}
     >

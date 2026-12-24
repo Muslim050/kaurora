@@ -56,7 +56,7 @@ export function Topbar({
           href={homeFor(user?.role)}
           className="flex shrink-0 items-center pr-2 focus-ring xl:hidden"
         >
-          <Logo size={36} inverted />
+          <Logo size={36} />
         </Link>
 
         <div className="ml-auto flex items-center gap-1">
@@ -71,7 +71,7 @@ export function Topbar({
                 menu && 'bg-white/5',
               )}
             >
-              <Avatar name={title} color="#0E7745" size="sm" />
+              <Avatar name={title} color="#FF6A00" size="sm" />
               <span className="hidden min-w-0 max-w-[140px] text-left 2xl:block">
                 <span className="block truncate text-[12.5px] font-semibold leading-tight">
                   {title}
@@ -90,8 +90,7 @@ export function Topbar({
             </button>
 
             {menu && (
-              <div className="absolute right-0 top-[calc(100%+10px)] w-64 border border-line bg-surface text-ink shadow-lift">
-                <div className="h-[3px] bg-indigo-500" />
+              <div className="absolute right-0 top-[calc(100%+10px)] w-64 overflow-hidden rounded-xl border border-line bg-popover text-ink shadow-lift">
                 <div className="px-4 py-3.5">
                   <p className="eyebrow text-ink-muted">Учётная запись</p>
                   <p className="mt-1.5 truncate text-sm font-semibold text-ink">

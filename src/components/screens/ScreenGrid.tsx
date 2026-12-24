@@ -9,7 +9,7 @@ export function ScreenGrid({ rows, onEdit, picked, onPick }: ScreenListProps) {
       {rows.map((s) => (
         <article
           key={s.id}
-          className="flex min-w-0 flex-col border border-line bg-surface"
+          className="flex min-w-0 flex-col rounded-xl border border-line bg-surface"
         >
           <div className="flex items-start justify-between gap-3 border-b border-line p-4">
             {onPick && (

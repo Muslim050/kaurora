@@ -32,7 +32,7 @@ export function VideoThumb({
       rel="noopener"
       aria-label={`Открыть ролик ${video.name}`}
       className={cn(
-        'block aspect-video overflow-hidden bg-forest focus-ring',
+        'block aspect-video overflow-hidden rounded-md bg-forest focus-ring',
         className,
       )}
     >

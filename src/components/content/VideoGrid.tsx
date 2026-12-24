@@ -11,7 +11,7 @@ export function VideoGrid({ rows, screens, actions }: VideoListProps) {
       {rows.map((v) => (
         <article
           key={v.id}
-          className="flex min-w-0 flex-col border border-line bg-surface"
+          className="flex min-w-0 flex-col rounded-xl border border-line bg-surface"
         >
           <VideoThumb video={v} />
           <div className="border-b border-line p-4">

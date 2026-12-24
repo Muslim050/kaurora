@@ -12,8 +12,20 @@ export function ScreenTotals({ rows }: { rows: ScreenRow[] }) {
     <div className="mb-6">
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <StatCard label="В работе" value={total} icon={Monitor} />
-        <StatCard label="Онлайн" value={online} icon={Wifi} index={1} />
-        <StatCard label="Офлайн" value={offline} icon={WifiOff} index={2} />
+        <StatCard
+          label="Онлайн"
+          value={online}
+          icon={Wifi}
+          tone="success"
+          index={1}
+        />
+        <StatCard
+          label="Офлайн"
+          value={offline}
+          icon={WifiOff}
+          tone="danger"
+          index={2}
+        />
         <StatCard
           label="Доступность"
           value={

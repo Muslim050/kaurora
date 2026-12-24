@@ -154,16 +154,16 @@ export function FileDrop({
       />
 
       {file && !uploading ? (
-        <div className="flex items-center gap-3 border border-line bg-surface px-3 py-2.5">
+        <div className="flex items-center gap-3 rounded-lg border border-line bg-surface px-3 py-2.5">
           {file.contentType.startsWith('image/') ? (
             // eslint-disable-next-line @next/next/no-img-element -- приватный файл через наш маршрут
             <img
               src={fileHref(file)}
               alt=""
-              className="h-11 w-11 shrink-0 border border-line bg-white object-contain p-0.5"
+              className="h-11 w-11 shrink-0 rounded-md border border-line bg-white object-contain p-0.5"
             />
           ) : (
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center bg-indigo-50 text-indigo-600">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-indigo-50 text-indigo-600">
               <FileText size={18} />
             </span>
           )}
@@ -221,11 +221,11 @@ export function FileDrop({
           onDragLeave={() => setDragging(false)}
           onDrop={onDrop}
           className={cn(
-            'flex flex-col items-center justify-center gap-2 border-2 border-dashed px-4 py-6 text-center transition-colors focus-ring',
+            'flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-6 text-center transition-colors focus-ring',
             uploading
               ? 'cursor-default border-indigo-300 bg-indigo-50/50'
               : 'cursor-pointer bg-hatch hover:border-indigo-400 hover:bg-indigo-50/40',
-            dragging ? 'border-indigo-500 bg-indigo-50' : 'border-ink/18',
+            dragging ? 'border-indigo-500 bg-indigo-50' : 'border-ink/30',
             (flagged || error) && !dragging && 'border-danger/60',
           )}
         >
@@ -305,8 +305,8 @@ export function FileCard({
   file: AttachedFile
 }) {
   return (
-    <div className="flex items-center gap-3 border border-line bg-surface px-3 py-2.5">
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center bg-indigo-50 text-indigo-600">
+    <div className="flex items-center gap-3 rounded-lg border border-line bg-surface px-3 py-2.5">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-indigo-50 text-indigo-600">
         <FileText size={19} />
       </span>
       <div className="min-w-0 flex-1">
@@ -325,7 +325,7 @@ export function FileCard({
         href={fileHref(file, true)}
         aria-label={`Скачать ${file.name}`}
         title="Скачать"
-        className="flex h-9 w-9 shrink-0 items-center justify-center border border-line text-ink-soft transition-colors hover:border-ink hover:text-ink focus-ring"
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-line text-ink-soft transition-colors hover:border-ink hover:text-ink focus-ring"
       >
         <Download size={16} />
       </a>

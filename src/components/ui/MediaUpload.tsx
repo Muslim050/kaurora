@@ -138,25 +138,25 @@ export function MediaUpload({
         onDragLeave={() => setDragging(false)}
         onDrop={onDrop}
         className={cn(
-          'grid grid-cols-2 gap-2 border-2 border-dashed p-2 transition-colors sm:grid-cols-3',
+          'grid grid-cols-2 gap-2 rounded-xl border-2 border-dashed p-2 transition-colors sm:grid-cols-3',
           dragging ? 'border-indigo-500 bg-indigo-50' : 'border-ink/15',
         )}
       >
         {items.map((file, i) => (
           <figure
             key={file.pathname}
-            className="group relative aspect-video overflow-hidden bg-forest"
+            className="group relative aspect-video overflow-hidden rounded-md bg-forest"
           >
             <MediaThumb file={file} />
             {i === 0 ? (
-              <span className="eyebrow absolute left-1.5 top-1.5 bg-lime-300 px-1.5 py-0.5 text-forest">
+              <span className="eyebrow absolute left-1.5 top-1.5 rounded-sm bg-lime-300 px-1.5 py-0.5 text-forest">
                 Обложка
               </span>
             ) : (
               <button
                 type="button"
                 onClick={() => makeCover(file.pathname)}
-                className="eyebrow absolute left-1.5 top-1.5 bg-white/90 px-1.5 py-0.5 text-ink opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+                className="eyebrow absolute left-1.5 top-1.5 rounded-sm bg-white/90 px-1.5 py-0.5 text-forest opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
               >
                 Сделать обложкой
               </button>
@@ -169,7 +169,7 @@ export function MediaUpload({
                 )
               }
               aria-label={`Убрать ${file.name}`}
-              className="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center bg-white/90 text-ink hover:bg-danger hover:text-white focus-ring"
+              className="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-md bg-white/90 text-forest hover:bg-danger hover:text-white focus-ring"
             >
               <X size={14} />
             </button>

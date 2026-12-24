@@ -27,7 +27,7 @@ const icons = {
 }
 // Тост — тёмная плашка-«табло» с цветной кромкой слева.
 const accents = {
-  success: { bar: 'bg-lime-300', icon: 'text-lime-300' },
+  success: { bar: 'bg-success', icon: 'text-success' },
   error: { bar: 'bg-danger', icon: 'text-[#ff8a8d]' },
   info: { bar: 'bg-white/60', icon: 'text-white/80' },
 }
@@ -77,7 +77,7 @@ export function ToastProvider({ children }) {
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: 24 }}
                     transition={{ duration: 0.22, ease: [0.2, 0.9, 0.3, 1] }}
-                    className="pointer-events-auto relative flex items-center gap-3 overflow-hidden bg-forest py-3 pl-4 pr-3.5 text-white shadow-lift"
+                    className="pointer-events-auto relative flex items-center gap-3 overflow-hidden rounded-xl border border-line bg-forest-soft py-3 pl-4 pr-3.5 text-white shadow-lift"
                   >
                     <span
                       className={cn(

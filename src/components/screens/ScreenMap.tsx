@@ -14,9 +14,9 @@ import { ALL, CityFilter } from './CityFilter'
 import { StateBadge, place } from './parts'
 
 const PIN: Record<ScreenState, string> = {
-  online: 'bg-success',
-  offline: 'bg-danger',
-  disabled: 'bg-ink-muted',
+  online: 'bg-success text-forest',
+  offline: 'bg-danger text-forest',
+  disabled: 'bg-ink-muted text-forest',
 }
 
 // Должно совпадать с aspect-[8/5] у схемы.
@@ -38,7 +38,7 @@ export function ScreenPins({
 }) {
   const pins = projectPoints(rows, ASPECT)
   return (
-    <div className="relative aspect-[8/5] overflow-hidden border border-line bg-forest bg-blueprint bg-[length:32px_32px]">
+    <div className="relative aspect-[8/5] overflow-hidden rounded-lg border border-line bg-forest bg-blueprint bg-[length:32px_32px]">
       {pins.length === 0 && (
         <p className="absolute inset-0 flex items-center justify-center px-6 text-center text-sm text-white/80">
           Координат нет, показывать нечего. Их добавляют в карточке экрана на
@@ -56,7 +56,7 @@ export function ScreenPins({
             onClick={() => onPick(s.id)}
             style={{ left: `${s.x}%`, top: `${s.y}%` }}
             className={cn(
-              'group absolute flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center text-white hover:z-20 focus-visible:z-20 focus-ring',
+              'group absolute flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-md hover:z-20 focus-visible:z-20 focus-ring',
               PIN[s.state],
               on ? 'z-10 ring-2 ring-white' : 'ring-1 ring-white/40',
             )}
@@ -65,7 +65,7 @@ export function ScreenPins({
             {/* В правой половине подпись раскрывается влево. */}
             <span
               className={cn(
-                'pointer-events-none absolute top-1/2 max-w-36 -translate-y-1/2 truncate bg-surface px-2 py-1 text-xs font-semibold text-ink shadow-lift',
+                'pointer-events-none absolute top-1/2 max-w-36 -translate-y-1/2 truncate rounded-md bg-forest-soft px-2 py-1 text-xs font-semibold text-ink shadow-lift',
                 s.x > 50 ? 'right-[calc(100%+6px)]' : 'left-[calc(100%+6px)]',
                 !on &&
                   'invisible group-hover:visible group-focus-visible:visible',
@@ -113,7 +113,7 @@ export function ScreenMap({
 
         <aside className="min-w-0 space-y-5">
           {located.length > 0 && (
-            <ul className="border border-line bg-surface">
+            <ul className="overflow-hidden rounded-xl border border-line bg-surface">
               {located.map((s) => (
                 <li
                   key={s.id}

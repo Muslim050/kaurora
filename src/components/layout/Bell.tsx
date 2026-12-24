@@ -36,7 +36,7 @@ export function Bell({ items }: { items: AttentionItem[] }) {
         {total > 0 && (
           <span
             aria-hidden="true"
-            className="absolute right-1 top-1 min-w-4 bg-lime-300 px-1 text-center font-mono text-[10px] font-bold leading-4 text-forest tnum"
+            className="absolute right-1 top-1 min-w-4 rounded-full bg-lime-300 px-1 text-center font-mono text-[10px] font-bold leading-4 text-forest tnum"
           >
             {total > 99 ? '99+' : total}
           </span>
@@ -45,9 +45,8 @@ export function Bell({ items }: { items: AttentionItem[] }) {
       <PopoverContent
         align="end"
         sideOffset={10}
-        className="w-80 gap-0 rounded-none border border-line p-0 shadow-lift ring-0"
+        className="w-80 gap-0 overflow-hidden rounded-xl border border-line p-0 shadow-lift ring-0"
       >
-        <div className="h-[3px] bg-indigo-500" />
         <p
           className={cn(
             'border-b border-line px-4 py-3 text-sm font-semibold text-ink transition-opacity',
@@ -68,7 +67,7 @@ export function Bell({ items }: { items: AttentionItem[] }) {
                   href={it.href}
                   className="flex items-center gap-3 px-4 py-3 text-sm text-ink transition-colors hover:bg-indigo-50/60 focus-ring"
                 >
-                  <span className="min-w-8 bg-forest px-1.5 py-0.5 text-center font-mono text-xs font-bold text-white tnum">
+                  <span className="min-w-8 rounded-full bg-indigo-500 px-1.5 py-0.5 text-center font-mono text-xs font-bold text-white tnum">
                     {it.count}
                   </span>
                   <span className="min-w-0 flex-1">{it.label}</span>

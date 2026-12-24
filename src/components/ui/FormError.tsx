@@ -17,10 +17,10 @@ export function FormError({
       tabIndex={-1}
       data-form-error
       className={cn(
-        'border-l-2 px-3 py-2 text-sm outline-none',
+        'rounded-md border-l-2 px-3 py-2 text-sm outline-none',
         tone === 'danger'
-          ? 'border-danger bg-danger/6 text-danger'
-          : 'border-warning bg-warning/8 text-warning',
+          ? 'border-danger bg-danger/12 text-danger'
+          : 'border-warning bg-warning/12 text-warning',
         className,
       )}
     >

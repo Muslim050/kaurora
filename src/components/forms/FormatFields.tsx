@@ -106,7 +106,7 @@ export function FormatFields({
           />
         </Field>
       </div>
-      <div className="flex items-center justify-between border border-line bg-paper/70 px-4 py-3">
+      <div className="flex items-center justify-between rounded-lg border border-line bg-paper/70 px-4 py-3">
         <span className="eyebrow text-ink-muted">Стоимость пакета</span>
         <span className="font-display text-lg font-bold text-ink tnum">
           {formatSum(total)}
@@ -158,7 +158,7 @@ export function FormatFields({
       </Field>
 
       {initial && (
-        <label className="flex cursor-pointer items-start gap-3 border border-line px-4 py-3">
+        <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-line px-4 py-3">
           <input
             type="checkbox"
             name="isActive"

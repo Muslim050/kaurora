@@ -3,18 +3,18 @@
 import { forwardRef, type ButtonHTMLAttributes } from 'react'
 import { cn } from '@/lib/cn'
 
-// Кнопки прямоугольные, плотные, без теней: основная — фирменный изумруд
-// с белой надписью, при нажатии «проседает» нижней кромкой.
+// Основная кнопка — оранжевая с белой жирной надписью, как в макете;
+// остальные — тёмные в тонкой рамке.
 const variants = {
   primary:
-    'bg-indigo-500 text-white shadow-inset hover:bg-indigo-600 active:translate-y-px',
-  lime: 'bg-lime-300 text-forest shadow-inset hover:bg-lime-400 active:translate-y-px',
+    'bg-indigo-500 text-white hover:bg-indigo-400 active:translate-y-px disabled:bg-ink/15 disabled:text-ink-muted disabled:opacity-100',
+  lime: 'bg-lime-300 text-forest hover:bg-lime-400 active:translate-y-px',
   secondary:
-    'bg-surface text-ink border border-ink/20 hover:border-ink hover:bg-surface active:translate-y-px',
+    'bg-surface text-ink border border-ink/25 hover:border-ink/60 hover:bg-ink/5 active:translate-y-px',
   ghost: 'text-ink-soft hover:text-ink hover:bg-ink/6',
   danger:
-    'bg-surface text-danger border border-danger/35 hover:bg-danger hover:border-danger hover:text-white active:translate-y-px',
-  dark: 'bg-forest text-white shadow-inset hover:bg-forest-soft active:translate-y-px',
+    'bg-surface text-danger border border-danger/35 hover:bg-danger hover:border-danger hover:text-forest active:translate-y-px',
+  dark: 'bg-forest-soft text-white hover:bg-ink/15 active:translate-y-px',
 } as const
 
 const sizes = {

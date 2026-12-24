@@ -163,11 +163,11 @@ export function CalendarView({
         <StatusLegend />
       </aside>
 
-      <section className="min-w-0 border border-line bg-surface wide:flex wide:min-h-0 wide:flex-col">
+      <section className="min-w-0 rounded-xl border border-line bg-surface wide:flex wide:min-h-0 wide:flex-col">
         <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-3 sm:px-4">
           <Link
             href={calendarHref(view)}
-            className="flex h-9 items-center border border-ink/20 px-3 sm:px-4 text-[13px] font-semibold text-ink transition-colors hover:border-ink focus-ring"
+            className="flex h-9 items-center rounded-md border border-ink/25 px-3 sm:px-4 text-[13px] font-semibold text-ink transition-colors hover:border-ink focus-ring"
           >
             Сегодня
           </Link>
@@ -225,7 +225,7 @@ export function CalendarView({
             </label>
             {/* Режим: неделя или день. */}
             <div
-              className="flex border border-ink/20"
+              className="flex overflow-hidden rounded-md border border-ink/25"
               role="group"
               aria-label="Режим"
             >
@@ -237,7 +237,7 @@ export function CalendarView({
                   className={cn(
                     'flex h-9 items-center px-3.5 text-[13px] font-semibold transition-colors focus-ring',
                     view === v
-                      ? 'bg-forest text-white'
+                      ? 'bg-indigo-500 text-white'
                       : 'text-ink-soft hover:bg-ink/6 hover:text-ink',
                   )}
                 >

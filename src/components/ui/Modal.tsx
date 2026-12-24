@@ -25,7 +25,7 @@ const FIRST_FIELD =
   'form :is(input, textarea, button):not([type="hidden"]):not([tabindex="-1"]):not([aria-hidden="true"]):not(:disabled)'
 
 const backdrop =
-  'fixed inset-0 z-50 bg-forest/55 transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none'
+  'fixed inset-0 z-50 bg-black/70 transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none'
 
 const dialogMotion =
   'transition-[opacity,translate] duration-200 ease-[cubic-bezier(0.2,0.9,0.3,1)] data-starting-style:translate-y-3 data-starting-style:opacity-0 data-ending-style:translate-y-2 data-ending-style:opacity-0 motion-reduce:transition-none'
@@ -88,7 +88,7 @@ export function Modal({
     logo && typeof logo !== 'string' ? (
       <span className="flex shrink-0 items-center">{logo}</span>
     ) : logoSrc ? (
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden bg-white">
+      <span className="flex h-11 w-11 shrink-0 rounded-lg items-center justify-center overflow-hidden bg-white">
         <img
           src={logoSrc}
           alt=""
@@ -97,14 +97,7 @@ export function Modal({
       </span>
     ) : (
       Icon && (
-        <div
-          className={cn(
-            'flex h-11 w-11 shrink-0 items-center justify-center',
-            asDialog
-              ? 'bg-indigo-50 text-indigo-600'
-              : 'bg-lime-300 text-forest',
-          )}
-        >
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
           <Icon size={20} strokeWidth={2} />
         </div>
       )
@@ -143,7 +136,7 @@ export function Modal({
       <Dialog.Close
         aria-label="Закрыть"
         className={cn(
-          '-mr-2 flex h-9 w-9 shrink-0 items-center justify-center transition-colors focus-ring',
+          '-mr-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-md transition-colors focus-ring',
           asDialog
             ? 'text-ink-muted hover:bg-ink/6 hover:text-ink'
             : 'text-white/60 hover:bg-white/10 hover:text-white',
@@ -194,11 +187,15 @@ export function Modal({
               'relative flex w-full flex-col bg-surface shadow-lift outline-none',
               asDialog
                 ? cn(
-                    'max-h-[92dvh] overflow-hidden border-t-4 border-indigo-500',
+                    'max-h-[92dvh] overflow-hidden rounded-2xl border border-line',
                     wide ? 'max-w-2xl' : 'max-w-md',
                     dialogMotion,
                   )
-                : cn('h-full', drawerWidths[size], drawerMotion),
+                : cn(
+                    'h-full border-line sm:border-l',
+                    drawerWidths[size],
+                    drawerMotion,
+                  ),
             )}
           >
             <CloseCtx.Provider value={requestClose}>
@@ -241,7 +238,7 @@ function LeaveDialog({
             // Enter по привычке не должен стирать введённое.
             initialFocus={stay}
             className={cn(
-              'w-full max-w-md border-t-4 border-indigo-500 bg-surface p-6 shadow-lift outline-none',
+              'w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-lift outline-none',
               dialogMotion,
             )}
           >

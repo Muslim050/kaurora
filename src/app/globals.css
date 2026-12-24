@@ -13,69 +13,69 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
-  Визуальный язык «Павильон»: выставочный зал в плане. Строгие прямые углы,
-  тонкие линии вместо теней, чертёжная сетка, тёмно-зелёная «вывеска»
-  навигации и фирменный изумрудный Global Expo как единственный акцент.
+  Визуальный язык по макетам заказчика: чёрный фон, карточки со скруглением
+  и тонкой светлой рамкой, оранжевый — единственный акцент. Тема одна, тёмная.
 
   Имена токенов (paper, ink, indigo-*, lime-*) оставлены прежними: их знают
-  все экраны. indigo-* здесь — фирменная зелёная шкала, lime-* — светлый
-  мятный сигнальный цвет для точек и счётчиков на тёмном фоне.
+  все экраны. indigo-* здесь — оранжевая шкала: 50–200 — тёмные подложки
+  и рамки, 500 — заливка, 600–900 — светлый текст на чёрном. lime-* — светлый
+  оранжевый для точек и счётчиков, надпись на нём тёмная (forest).
 */
 @theme {
   /* Три колонки календаря рядом с боковым меню (15rem): здесь он занимает
      ровно высоту окна. */
   --breakpoint-wide: 97.5rem;
 
-  --color-paper: #eef1ef;
-  --color-surface: #ffffff;
+  --color-paper: #060709;
+  --color-surface: #0f1012;
 
-  --color-ink: #0b1a13;
-  --color-ink-soft: #3d4b44;
-  /* Не светлее: 4,5:1 и на бумаге, и на серых плашках (WCAG AA). */
-  --color-ink-muted: #5a665f;
+  --color-ink: #f5f5f7;
+  --color-ink-soft: #c8c9cf;
+  /* Не темнее: 4,5:1 и на фоне, и на карточках (WCAG AA). */
+  --color-ink-muted: #9c9ea7;
 
-  --color-line: rgba(11, 26, 19, 0.12);
+  --color-line: rgba(255, 255, 255, 0.14);
 
-  /* Тёмная «вывеска»: шапка, экран входа, акцентные плашки. */
-  --color-forest: #07170f;
-  --color-forest-soft: #0d2419;
+  /* Шапка и экран входа; forest-soft — то, что парит: тосты, подсказки. */
+  --color-forest: #0b0c0f;
+  --color-forest-soft: #1b1c21;
   --color-forest-line: rgba(255, 255, 255, 0.1);
 
-  --color-indigo-50: #ebf6ef;
-  --color-indigo-100: #d3ecdd;
-  --color-indigo-200: #a8d9bb;
-  --color-indigo-300: #6fc193;
-  --color-indigo-400: #2e9c62;
-  --color-indigo-500: #0e7745;
-  --color-indigo-600: #0b653a;
-  --color-indigo-700: #09512f;
-  --color-indigo-800: #073d23;
-  --color-indigo-900: #052a18;
+  --color-indigo-50: #26140a;
+  --color-indigo-100: #3b1d0b;
+  --color-indigo-200: #6b310d;
+  --color-indigo-300: #a8480a;
+  --color-indigo-400: #e85f00;
+  --color-indigo-500: #ff6a00;
+  --color-indigo-600: #ff8a3d;
+  --color-indigo-700: #ffa366;
+  --color-indigo-800: #ffc299;
+  --color-indigo-900: #ffe0cc;
 
-  --color-lime-50: #edfcf4;
-  --color-lime-100: #d2f7e3;
-  --color-lime-200: #a5efc8;
-  --color-lime-300: #62e0a0;
-  --color-lime-400: #34cf85;
-  --color-lime-500: #1eae6a;
-  --color-lime-600: #117a48;
+  --color-lime-50: #2a1b0c;
+  --color-lime-100: #42290f;
+  --color-lime-200: #6e4313;
+  --color-lime-300: #ff9d52;
+  --color-lime-400: #ff8a33;
+  --color-lime-500: #ff7a1a;
+  --color-lime-600: #ffb27a;
 
-  --color-success: #0e7440;
-  --color-warning: #8f5600;
-  --color-danger: #c42d33;
+  --color-success: #3bf84a;
+  --color-warning: #ffb020;
+  --color-danger: #ff5c57;
   /* Ждёт действия: «Отправлен», «Ожидает стыковки» — синий, как в отчёте Excel. */
-  --color-info: #1a5fb8;
+  --color-info: #6cb2ff;
 
   /* Токены в именах shadcn/ui — на случай компонентов с ui.shadcn.com.
      Свои имена не переименовываем, а сопоставляем. */
   --color-background: var(--color-surface);
   --color-foreground: var(--color-ink);
-  --color-muted: rgba(11, 26, 19, 0.05);
+  --color-muted: rgba(255, 255, 255, 0.08);
   --color-muted-foreground: var(--color-ink-muted);
   --color-border: var(--color-line);
-  /* Остальные токены shadcn (Popover, Calendar) — на палитре «Павильона»:
-     основной — фирменный изумруд, поля — тонкая рамка, фокус — изумрудный. */
-  --color-popover: var(--color-surface);
+  /* Остальные токены shadcn (Popover, Calendar) — на той же палитре:
+     основной — оранжевый, поля — тонкая рамка, фокус — оранжевый. */
+  --color-popover: #17181c;
   --color-popover-foreground: var(--color-ink);
   --color-primary: var(--color-indigo-500);
   --color-primary-foreground: #ffffff;
@@ -84,7 +84,7 @@
   --color-accent: var(--color-indigo-50);
   --color-accent-foreground: var(--color-indigo-700);
   --color-destructive: var(--color-danger);
-  --color-input: rgba(11, 26, 19, 0.18);
+  --color-input: rgba(255, 255, 255, 0.2);
   --color-ring: var(--color-indigo-500);
 
   --font-display: 'Montserrat Variable', Montserrat, system-ui, sans-serif;
@@ -105,39 +105,37 @@
   --text-display-md--line-height: 1.15;
   --text-display-md--letter-spacing: -0.025em;
 
-  /* Прямые углы: у выставочных стендов нет скруглений. Шкала сжата, но не
-     обнулена — чтобы поля и кнопки не казались вырезанными из бумаги. */
-  --radius-sm: 2px;
-  --radius-md: 2px;
-  --radius-lg: 3px;
-  --radius-xl: 4px;
-  --radius-2xl: 5px;
-  --radius-3xl: 6px;
+  /* Скругления макета: поля и кнопки — 8px, карточки — 12px. */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 20px;
 
   /* Теней почти нет — уровни читаются по линиям. Остались только у того,
      что действительно парит над страницей: панели, меню, тосты. */
-  --shadow-soft: 0 1px 0 rgba(11, 26, 19, 0.04);
+  --shadow-soft: 0 1px 0 rgba(0, 0, 0, 0.4);
   --shadow-lift:
-    0 24px 60px -24px rgba(7, 23, 15, 0.42), 0 2px 8px rgba(7, 23, 15, 0.08);
-  --shadow-pop: 0 0 0 4px rgba(14, 119, 69, 0.16);
-  --shadow-inset: inset 0 -2px 0 rgba(7, 23, 15, 0.12);
+    0 24px 60px -16px rgba(0, 0, 0, 0.85), 0 2px 10px rgba(0, 0, 0, 0.5);
+  --shadow-pop: 0 0 0 4px rgba(255, 106, 0, 0.22);
 
-  /* Чертёжная сетка: светлая — для страниц, «синька» — для тёмной вывески. */
+  /* Тонкая сетка: на схеме экранов и странице входа. */
   --background-image-grid-fade:
-    linear-gradient(rgba(11, 26, 19, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(11, 26, 19, 0.06) 1px, transparent 1px);
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
   --background-image-blueprint:
     linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
   --background-image-aurora: linear-gradient(
     120deg,
-    rgba(14, 119, 69, 0.1) 0%,
+    rgba(255, 106, 0, 0.14) 0%,
     transparent 45%
   );
-  /* Штриховка — у пустых и отключённых зон, как на чертеже. */
+  /* Штриховка — у пустых и отключённых зон. */
   --background-image-hatch: repeating-linear-gradient(
     -45deg,
-    rgba(11, 26, 19, 0.05) 0 1px,
+    rgba(255, 255, 255, 0.045) 0 1px,
     transparent 1px 7px
   );
 
@@ -204,12 +202,12 @@
 }
 
 @utility glass {
-  /* Плотная поверхность без размытия — «стекло» у Global Expo матовое. */
-  background: rgba(255, 255, 255, 0.96);
+  /* Плотная поверхность без размытия. */
+  background: rgba(15, 16, 18, 0.96);
 }
 
 @utility focus-ring {
-  /* Фокус — квадратная изумрудная рамка со светлым зазором. */
+  /* Фокус — оранжевая рамка с тёмным зазором. */
   outline: none;
   &:focus-visible {
     box-shadow:
@@ -219,7 +217,7 @@
 }
 
 @utility text-gradient {
-  /* Акцент в тексте — без градиента: фирменный зелёный. */
+  /* Акцент в тексте — без градиента: фирменный оранжевый. */
   color: var(--color-indigo-600);
 }
 
@@ -246,26 +244,6 @@
   text-transform: uppercase;
 }
 
-@utility corner-ticks {
-  /* Уголки-засечки по краям блока, как метки на плане павильона. */
-  background-image:
-    linear-gradient(var(--color-indigo-500), var(--color-indigo-500)),
-    linear-gradient(var(--color-indigo-500), var(--color-indigo-500)),
-    linear-gradient(var(--color-indigo-500), var(--color-indigo-500)),
-    linear-gradient(var(--color-indigo-500), var(--color-indigo-500));
-  background-size:
-    14px 2px,
-    2px 14px,
-    14px 2px,
-    2px 14px;
-  background-position:
-    0 0,
-    0 0,
-    100% 100%,
-    100% 100%;
-  background-repeat: no-repeat;
-}
-
 @utility animate-pulse-ring {
   /* Пульсирующая подсветка рамки — для того, что ждёт действия. */
   animation: pulse-ring 2s ease-in-out infinite;
@@ -273,7 +251,8 @@
 
 @layer base {
   :root {
-    --ring: 14 119 69;
+    --ring: 255 106 0;
+    color-scheme: dark;
   }
 
   * {
@@ -306,18 +285,19 @@
     color: #fff;
   }
 
-  /* Тонкий прямоугольный скроллбар */
+  /* Тонкий скроллбар */
   ::-webkit-scrollbar {
     width: 10px;
     height: 10px;
   }
   ::-webkit-scrollbar-thumb {
-    background: rgba(11, 26, 19, 0.18);
+    background: rgba(255, 255, 255, 0.2);
     border: 3px solid transparent;
+    border-radius: 10px;
     background-clip: content-box;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(11, 26, 19, 0.32);
+    background: rgba(255, 255, 255, 0.36);
     background-clip: content-box;
   }
 }
@@ -326,10 +306,10 @@
   @keyframes pulse-ring {
     0%,
     100% {
-      box-shadow: 0 0 0 0 rgba(217, 58, 63, 0.32);
+      box-shadow: 0 0 0 0 rgba(255, 92, 87, 0.4);
     }
     50% {
-      box-shadow: 0 0 0 6px rgba(217, 58, 63, 0);
+      box-shadow: 0 0 0 6px rgba(255, 92, 87, 0);
     }
   }
 }

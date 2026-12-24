@@ -155,7 +155,7 @@ export function FactsView({
       </div>
 
       <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-        <div className="no-scrollbar -mx-5 flex gap-1 overflow-x-auto border-b border-line px-5 sm:mx-0 sm:px-0">
+        <div className="no-scrollbar -mx-5 flex gap-1 overflow-x-auto rounded-xl border-b border-line px-5 sm:mx-0 sm:px-0">
           {(['', ...VERDICTS] as const).map((v) => {
             const on = query.verdict === v
             return (
@@ -172,8 +172,8 @@ export function FactsView({
                 {v ? VERDICT[v].many : 'Все'}
                 <span
                   className={cn(
-                    'min-w-5 px-1.5 py-px text-center font-mono text-[11px] tnum',
-                    on ? 'bg-forest text-white' : 'bg-ink/6 text-ink-soft',
+                    'min-w-5 rounded-full px-1.5 py-px text-center font-mono text-[11px] tnum',
+                    on ? 'bg-indigo-500 text-white' : 'bg-ink/6 text-ink-soft',
                   )}
                 >
                   {v ? counts[v] : all}
@@ -219,7 +219,7 @@ export function FactsView({
             href={`/api/facts/export?${params.toString()}`}
             download
             title="Скачать отчёт по этим фильтрам"
-            className="flex h-11 items-center justify-center gap-2 border border-ink/20 bg-surface px-4 text-sm font-semibold text-ink transition-colors hover:border-ink focus-ring"
+            className="flex h-11 items-center justify-center gap-2 rounded-md border border-ink/25 bg-surface px-4 text-sm font-semibold text-ink transition-colors hover:border-ink focus-ring"
           >
             <Download size={16} aria-hidden="true" />
             Excel
@@ -228,7 +228,7 @@ export function FactsView({
       </div>
 
       {/* relative — иначе sr-only подпись в шапке растягивает страницу. */}
-      <div className="relative overflow-x-auto border border-line bg-surface">
+      <div className="relative overflow-x-auto rounded-xl border border-line bg-surface">
         <table className="w-full min-w-[980px] border-collapse text-sm">
           <thead>
             <tr>

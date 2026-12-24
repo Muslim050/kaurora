@@ -103,17 +103,25 @@ export function AnalyticsView({
     <>
       <div className="mb-6 grid grid-cols-2 gap-3 xl:grid-cols-4">
         <StatCard label="Экранов" value={totals.screens} icon={Monitor} />
-        <StatCard label="Онлайн" value={totals.online} icon={Wifi} index={1} />
+        <StatCard
+          label="Онлайн"
+          value={totals.online}
+          icon={Wifi}
+          tone="success"
+          index={1}
+        />
         <StatCard
           label="Показов"
           value={num(totals.plays)}
           icon={PlayCircle}
+          tone="accent"
           index={2}
         />
         <StatCard
           label="Время работы"
           value={formatHours(totals.operating)}
           icon={Clock}
+          tone="accent"
           index={3}
         />
       </div>
@@ -145,7 +153,7 @@ export function AnalyticsView({
           href={`/api/analytics/export?${report}`}
           download
           title="Скачать отчёт по этим фильтрам"
-          className="flex h-11 items-center justify-center gap-2 border border-ink/20 bg-surface px-4 text-sm font-semibold text-ink transition-colors hover:border-ink focus-ring"
+          className="flex h-11 items-center justify-center gap-2 rounded-md border border-ink/25 bg-surface px-4 text-sm font-semibold text-ink transition-colors hover:border-ink focus-ring"
         >
           <Download size={16} aria-hidden="true" />
           Excel
@@ -196,8 +204,8 @@ export function AnalyticsView({
                           }))
                         }
                         className={cn(
-                          'inline-flex items-center gap-1.5 whitespace-nowrap uppercase focus-ring hover:text-ink',
-                          on && 'text-ink',
+                          'inline-flex items-center gap-1.5 whitespace-nowrap focus-ring hover:text-indigo-600',
+                          on && 'text-indigo-600',
                         )}
                       >
                         {COLUMNS[key]}
@@ -294,7 +302,7 @@ export function AnalyticsView({
         </div>
       ) : (
         !query && (
-          <p className="border border-line bg-hatch px-6 py-14 text-center text-sm text-ink-muted">
+          <p className="rounded-xl border border-line bg-hatch px-6 py-14 text-center text-sm text-ink-muted">
             Экранов с таким статусом нет.
           </p>
         )
@@ -326,7 +334,7 @@ function Details({
             </p>
           </>
         ) : (
-          <p className="flex aspect-video max-w-[320px] items-center justify-center bg-hatch px-4 text-center text-sm text-ink-muted">
+          <p className="flex aspect-video max-w-[320px] items-center justify-center rounded-lg bg-hatch px-4 text-center text-sm text-ink-muted">
             {r.state === 'offline'
               ? 'Экран без связи'
               : r.lines.length

@@ -63,8 +63,7 @@ export function TimePicker({
           className={cn(
             baseControl,
             'flex h-11 cursor-pointer items-center justify-between text-left tnum',
-            open &&
-              'border-indigo-500 shadow-[inset_0_-2px_0_var(--color-indigo-500)]',
+            open && 'border-indigo-500 ring-1 ring-indigo-500',
             aria['aria-invalid'] && 'border-danger',
           )}
         >
@@ -73,7 +72,7 @@ export function TimePicker({
         </PopoverTrigger>
         <PopoverContent
           align="start"
-          className="w-auto gap-0 rounded-none border border-line p-0 shadow-lift ring-0"
+          className="w-auto gap-0 overflow-hidden rounded-xl border border-line p-0 shadow-lift ring-0"
         >
           <div className="grid grid-cols-2 divide-x divide-line">
             <Column
@@ -148,7 +147,7 @@ function Column({
                   : undefined
               }
               className={cn(
-                'flex h-9 w-full items-center justify-center text-[14px] tnum transition-colors focus-ring',
+                'flex h-9 w-full rounded-md items-center justify-center text-[14px] tnum transition-colors focus-ring',
                 active
                   ? 'bg-indigo-500 font-bold text-white'
                   : 'text-ink hover:bg-indigo-50',

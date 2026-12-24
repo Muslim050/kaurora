@@ -81,8 +81,7 @@ export function ScreenPicker({
           className={cn(
             baseControl,
             'flex h-11 cursor-pointer items-center justify-between gap-2 text-left',
-            open &&
-              'border-indigo-500 shadow-[inset_0_-2px_0_var(--color-indigo-500)]',
+            open && 'border-indigo-500 ring-1 ring-indigo-500',
             aria['aria-invalid'] && 'border-danger',
           )}
         >
@@ -106,7 +105,7 @@ export function ScreenPicker({
           align="start"
           aria-label="Выбор экранов"
           // Ниже свободного места список не выходит: прокручивается сам.
-          className="max-h-[var(--available-height)] w-[var(--anchor-width)] gap-0 overflow-hidden rounded-none border border-line p-0 shadow-lift ring-0"
+          className="max-h-[var(--available-height)] w-[var(--anchor-width)] gap-0 overflow-hidden rounded-xl border border-line p-0 shadow-lift ring-0"
         >
           <div className="relative shrink-0 border-b border-line">
             <Search

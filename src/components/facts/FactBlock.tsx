@@ -93,7 +93,7 @@ export function FactBlock({
         )}
       </div>
 
-      <dl className="grid grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] border border-line text-sm">
+      <dl className="grid grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)] overflow-hidden rounded-xl border border-line text-sm">
         <Head />
         <Row
           label="Выход"

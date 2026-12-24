@@ -5,7 +5,7 @@ import { motion } from 'framer-motion'
 import { cn } from '@/lib/cn'
 import { useHorizontalScroll } from '@/lib/useHorizontalScroll'
 
-// Планка выбранной вкладки: обычная — толстая изумрудная, «soft» — тоньше,
+// Планка выбранной вкладки: обычная — толстая оранжевая, «soft» — тоньше,
 // для длинных рядов вроде названий договоров.
 const BARS = {
   accent: 'h-[3px] bg-indigo-500',
@@ -92,7 +92,7 @@ export function SegmentTabs({
               {it.count != null && (
                 <span
                   className={cn(
-                    'min-w-5 px-1 py-px text-center font-mono text-[10.5px] font-semibold tnum',
+                    'min-w-5 rounded-full px-1 py-px text-center font-mono text-[10.5px] font-semibold tnum',
                     active
                       ? activeStatus
                         ? 'bg-current/15'

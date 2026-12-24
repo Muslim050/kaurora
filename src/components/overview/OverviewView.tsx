@@ -38,8 +38,20 @@ export function OverviewView({
     <div className="space-y-5">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 2xl:grid-cols-5">
         <StatCard label="Экранов" value={totals.screens} icon={Monitor} />
-        <StatCard label="Онлайн" value={totals.online} icon={Wifi} index={1} />
-        <StatCard label="Офлайн" value={offline} icon={WifiOff} index={2} />
+        <StatCard
+          label="Онлайн"
+          value={totals.online}
+          icon={Wifi}
+          tone="success"
+          index={1}
+        />
+        <StatCard
+          label="Офлайн"
+          value={offline}
+          icon={WifiOff}
+          tone="danger"
+          index={2}
+        />
         <StatCard
           label="Роликов в эфире"
           value={content.live}
@@ -50,6 +62,7 @@ export function OverviewView({
           label="Показов сегодня"
           value={num(totals.plays)}
           icon={PlayCircle}
+          tone="accent"
           index={4}
         />
       </div>
@@ -152,7 +165,7 @@ export function OverviewView({
             <Bar
               parts={[
                 [slots.booked, 'bg-indigo-500'],
-                [slots.total - slots.booked, 'bg-ink/10'],
+                [slots.total - slots.booked, 'bg-ink/25'],
               ]}
             />
             <p className="text-[13px] text-ink-muted tnum">
@@ -195,7 +208,7 @@ export function OverviewView({
             </tbody>
           </Table>
         ) : (
-          <p className="border border-line bg-hatch px-6 py-10 text-center text-sm text-ink-muted">
+          <p className="rounded-xl border border-line bg-hatch px-6 py-10 text-center text-sm text-ink-muted">
             Событий пока нет.
           </p>
         )}
@@ -217,7 +230,7 @@ function Panel({
 }) {
   return (
     <section
-      className={`flex min-w-0 flex-col border border-line bg-surface ${className}`}
+      className={`flex min-w-0 flex-col rounded-xl border border-line bg-surface ${className}`}
     >
       <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
         <h2 className="font-display text-[15px] font-bold text-ink">{title}</h2>
@@ -249,7 +262,7 @@ function Line({
   return (
     <div className="flex items-center gap-2.5 border-b border-line py-2.5 last:border-b-0">
       <span
-        className="h-2.5 w-2.5 shrink-0"
+        className="h-2.5 w-2.5 shrink-0 rounded-full"
         style={{ background: color }}
         aria-hidden="true"
       />
@@ -275,7 +288,10 @@ function Figure({ label, value }: { label: string; value: ReactNode }) {
 /** Полоса из долей; числа рядом подписаны, поэтому диктору она не нужна. */
 function Bar({ parts }: { parts: [value: number, tone: string][] }) {
   return (
-    <div aria-hidden="true" className="flex h-2.5 gap-px bg-ink/8">
+    <div
+      aria-hidden="true"
+      className="flex h-3 gap-px overflow-hidden rounded-full bg-ink/8"
+    >
       {parts.map(([value, tone]) => (
         <span key={tone} className={tone} style={{ flexGrow: value }} />
       ))}

@@ -32,7 +32,7 @@ export function Progress({
   return (
     <div
       className={cn(
-        'relative w-full overflow-hidden',
+        'relative w-full overflow-hidden rounded-full',
         inverted ? 'bg-white/12' : 'bg-ink/[0.08]',
         label ? 'h-4' : 'h-1',
         className,
@@ -52,13 +52,13 @@ export function Progress({
           >
             {label}
           </span>
-          {/* Над заливкой подпись белая: копия текста обрезана по ширине
-              полосы, поэтому цифра читается и на зелёном, и на сером. */}
+          {/* Над заливкой подпись своего цвета: копия текста обрезана по ширине
+              полосы, поэтому цифра читается и на заливке, и на сером. */}
           <span
             aria-hidden="true"
             className={cn(
               'absolute inset-0 flex items-center justify-center font-mono text-[9.5px] font-semibold tnum transition-[clip-path] duration-700',
-              inverted ? 'text-forest' : 'text-white',
+              inverted || tone === 'success' ? 'text-forest' : 'text-white',
             )}
             style={{ clipPath: `inset(0 ${100 - pct}% 0 0)` }}
           >

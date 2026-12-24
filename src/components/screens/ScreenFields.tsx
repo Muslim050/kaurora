@@ -114,7 +114,7 @@ export function ScreenFields({
       </div>
 
       {initial && (
-        <label className="flex cursor-pointer items-start gap-3 border border-line px-4 py-3">
+        <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-line px-4 py-3">
           <input
             type="checkbox"
             name="isActive"

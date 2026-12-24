@@ -14,7 +14,7 @@ export default function LoginPage() {
         <div className="pointer-events-none absolute inset-y-0 right-0 w-px bg-white/10" />
 
         <div className="relative flex items-center justify-between">
-          <Logo size={44} inverted />
+          <Logo size={44} />
           <span className="eyebrow text-white/60">CRM Platform</span>
         </div>
 
@@ -38,7 +38,7 @@ export default function LoginPage() {
 
       <section className="relative flex flex-col">
         <div className="flex items-center bg-forest px-6 py-4 lg:hidden">
-          <Logo size={36} inverted />
+          <Logo size={36} />
         </div>
 
         <div className="flex flex-1 items-center justify-center px-6 py-12 sm:px-12">

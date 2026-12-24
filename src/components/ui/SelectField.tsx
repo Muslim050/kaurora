@@ -44,16 +44,16 @@ interface SelectFieldProps {
 const SEARCH_FROM = 8
 
 const trigger =
-  'h-11 w-full cursor-pointer gap-2 pr-3 data-[size=default]:h-11 data-placeholder:text-ink-muted data-popup-open:border-indigo-500 data-popup-open:shadow-[inset_0_-2px_0_var(--color-indigo-500)]'
+  'h-11 w-full cursor-pointer gap-2 pr-3 data-[size=default]:h-11 data-placeholder:text-ink-muted data-popup-open:border-indigo-500 data-popup-open:ring-1 data-popup-open:ring-indigo-500'
 
 const popup =
-  'max-h-72 min-w-(--anchor-width) rounded-none border border-line bg-popover p-1 shadow-lift ring-0'
+  'max-h-72 min-w-(--anchor-width) rounded-xl border border-line bg-popover p-1 shadow-lift ring-0'
 
 const item =
-  'flex min-h-10 cursor-default select-none items-center gap-2 rounded-none px-2.5 py-2 text-[13.5px] outline-none data-highlighted:bg-indigo-50 data-highlighted:text-ink data-selected:font-semibold data-disabled:opacity-50'
+  'flex min-h-10 cursor-default select-none items-center gap-2 rounded-md px-2.5 py-2 text-[13.5px] outline-none data-highlighted:bg-indigo-50 data-highlighted:text-ink data-selected:font-semibold data-disabled:opacity-50'
 
 /**
- * Выпадающий список в облике полей «Павильона». Короткий — Select из
+ * Выпадающий список в облике полей. Короткий — Select из
  * shadcn/ui; длинный (бренды, договоры, менеджеры) — с поиском по названию
  * и подписи, чтобы не листать сотню строк.
  */
@@ -118,7 +118,7 @@ function PlainSelect({
               value={o.value}
               label={o.label}
               disabled={o.disabled}
-              className="min-h-10 rounded-none px-2.5 py-2 text-[13.5px] data-highlighted:bg-indigo-50 data-highlighted:text-ink data-selected:font-semibold"
+              className="min-h-10 rounded-md px-2.5 py-2 text-[13.5px] data-highlighted:bg-indigo-50 data-highlighted:text-ink data-selected:font-semibold"
             >
               <OptionText option={o} />
             </SelectItem>
@@ -193,7 +193,7 @@ function SearchSelect({
           >
             {selected?.color && (
               <span
-                className="h-3 w-3 shrink-0"
+                className="h-3 w-3 shrink-0 rounded-full"
                 style={{ background: selected.color }}
                 aria-hidden="true"
               />
@@ -260,7 +260,7 @@ function OptionText({ option: o }: { option: SelectOption }) {
     <span className="flex min-w-0 items-center gap-2.5">
       {o.color && (
         <span
-          className="h-3 w-3 shrink-0"
+          className="h-3 w-3 shrink-0 rounded-full"
           style={{ background: o.color }}
           aria-hidden="true"
         />

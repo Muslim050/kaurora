@@ -38,7 +38,7 @@ export function SubTabs({
               )}
               <span
                 className={cn(
-                  'absolute inset-x-3 -bottom-px h-[3px]',
+                  'absolute inset-x-3 -bottom-px h-[3px] rounded-full',
                   active ? 'bg-indigo-500' : 'bg-transparent',
                 )}
               />

@@ -100,7 +100,7 @@ export function ScreensView({
         }}
       />
       {canEdit && (
-        <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 border border-line bg-surface px-4 py-3">
+        <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-line bg-surface px-4 py-3">
           <p role="status" className="text-[13px] text-ink-soft tnum">
             {picked.length
               ? `Отмечено экранов: ${picked.length}`
@@ -141,7 +141,7 @@ export function ScreensView({
         />
       )}
       {inFilters.length === 0 && !query && (
-        <div className="flex flex-col items-center gap-3 border border-line bg-hatch px-6 py-14 text-center">
+        <div className="flex flex-col items-center gap-3 rounded-xl border border-line bg-hatch px-6 py-14 text-center">
           <p className="text-sm text-ink-muted">
             С такими фильтрами экранов нет.
           </p>

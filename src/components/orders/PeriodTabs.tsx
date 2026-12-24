@@ -45,15 +45,15 @@ export function PeriodTabs({
 
   const tab = (on: boolean) =>
     cn(
-      'h-8 shrink-0 px-3 text-[13px] font-semibold transition-colors focus-ring sm:flex-1 sm:px-1',
+      'h-8 shrink-0 rounded-md px-3 text-[13px] font-semibold transition-colors focus-ring sm:flex-1 sm:px-1',
       on
-        ? 'bg-forest text-white'
+        ? 'bg-indigo-500 text-white'
         : 'text-ink-soft hover:bg-ink/6 hover:text-ink',
     )
 
   return (
     <div className="mb-5 flex flex-wrap items-center gap-2 lg:flex-nowrap">
-      <div className="inline-flex w-fit shrink-0 items-center border border-line bg-surface p-1">
+      <div className="inline-flex w-fit shrink-0 items-center rounded-lg border border-line bg-surface p-1">
         <button
           type="button"
           aria-label="Предыдущий год"
@@ -78,7 +78,7 @@ export function PeriodTabs({
         ref={strip}
         role="group"
         aria-label="Месяц"
-        className="no-scrollbar order-last flex w-full min-w-0 gap-0.5 overflow-x-auto border border-line bg-surface p-1 lg:order-none lg:w-auto lg:flex-1"
+        className="no-scrollbar order-last flex w-full min-w-0 gap-0.5 overflow-x-auto rounded-lg border border-line bg-surface p-1 lg:order-none lg:w-auto lg:flex-1"
       >
         <button
           type="button"

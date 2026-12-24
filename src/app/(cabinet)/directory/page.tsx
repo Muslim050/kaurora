@@ -72,7 +72,7 @@ async function Formats() {
             return (
               <article
                 key={f.id}
-                className="flex flex-col border border-line bg-surface"
+                className="flex flex-col overflow-hidden rounded-xl border border-line bg-surface"
               >
                 <FormatMedia
                   format={{
@@ -122,7 +122,7 @@ async function Formats() {
                     </div>
                   )}
 
-                  <dl className="mt-auto grid grid-cols-2 gap-px border border-line bg-line">
+                  <dl className="mt-auto grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line">
                     <Stat
                       label="Показы"
                       value={f.impressions.toLocaleString('ru-RU')}

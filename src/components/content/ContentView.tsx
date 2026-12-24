@@ -181,7 +181,7 @@ export function ContentView({
         />
       )}
       {inFilters.length === 0 && !query && (
-        <div className="flex flex-col items-center gap-3 border border-line bg-hatch px-6 py-14 text-center">
+        <div className="flex flex-col items-center gap-3 rounded-xl border border-line bg-hatch px-6 py-14 text-center">
           <p className="text-sm text-ink-muted">
             С такими фильтрами роликов нет.
           </p>

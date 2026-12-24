@@ -5,7 +5,7 @@ import { formatSum } from '@/lib/forms'
 
 export function OrderStatus({ status }: { status: BookingStatus }) {
   return (
-    <span className="inline-flex shrink-0 items-center gap-1.5 border border-line px-2 py-1 text-xs font-semibold text-ink">
+    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-line px-2 py-1 text-xs font-semibold text-ink">
       <span
         className="h-2 w-2"
         style={{ background: BOOKING_STATUS[status].dot }}
@@ -56,18 +56,18 @@ export function PaymentButton({
               {paid ? formatSum(paid) : '—'}
             </span>
           </span>
-          <span className="relative mt-1.5 block h-5 overflow-hidden bg-ink/[0.06]">
+          <span className="relative mt-1.5 block h-5 overflow-hidden rounded-full bg-ink/[0.06]">
             <span
               className={cn(
                 'absolute inset-y-0 left-0',
-                pct >= 100 ? 'bg-success' : 'bg-lime-300',
+                pct >= 100 ? 'bg-success' : 'bg-indigo-300',
               )}
               style={{ width: paid ? `${Math.max(pct, 5)}%` : 0 }}
             />
             <span
               className={cn(
                 'absolute inset-0 flex items-center justify-center font-mono text-[11px] font-bold',
-                pct >= 100 ? 'text-white' : 'text-ink',
+                pct >= 100 ? 'text-forest' : 'text-ink',
               )}
             >
               {pct}%

@@ -1,7 +1,7 @@
 import type { HTMLAttributes, TdHTMLAttributes, ThHTMLAttributes } from 'react'
 import { cn } from '@/lib/cn'
 
-/** Таблица-«ведомость»: тонкие линии, моноширинные подписи колонок. */
+/** Таблица карточкой: тонкие линии между строк, шапка чуть светлее. */
 export function Table({
   className,
   children,
@@ -9,7 +9,7 @@ export function Table({
 }: HTMLAttributes<HTMLTableElement>) {
   return (
     // relative — иначе sr-only подписи в ячейках растягивают всю страницу.
-    <div className="relative overflow-x-auto border border-line bg-surface">
+    <div className="relative overflow-x-auto rounded-xl border border-line bg-surface">
       <table
         className={cn(
           'w-full min-w-[640px] border-collapse text-sm',
@@ -30,7 +30,7 @@ export function Th({
   return (
     <th
       className={cn(
-        'eyebrow border-b border-line bg-paper/60 px-4 py-3 text-left font-semibold text-ink-muted',
+        'border-b border-line bg-ink/[0.05] px-4 py-3 text-left text-[13px] font-bold text-ink',
         className,
       )}
       {...props}
@@ -60,7 +60,7 @@ export function Tr({
   return (
     <tr
       className={cn(
-        'transition-colors last:[&>td]:border-b-0 hover:bg-indigo-50/40',
+        'transition-colors last:[&>td]:border-b-0 hover:bg-ink/[0.03]',
         className,
       )}
       {...props}

@@ -24,17 +24,17 @@ export function BarChart({ data = [], formatValue = (v) => v, className }) {
             onMouseLeave={() => setHover(null)}
           >
             {active && (
-              <div className="pointer-events-none absolute -top-9 z-10 whitespace-nowrap bg-forest px-2 py-1 text-[11px] font-bold text-white shadow-lift tnum">
+              <div className="pointer-events-none absolute -top-9 z-10 whitespace-nowrap rounded-md bg-forest-soft px-2 py-1 text-[11px] font-bold text-white shadow-lift tnum">
                 {formatValue(d.value)}
               </div>
             )}
             {/* Столбик растёт от подписи вверх: высота — доля от колонки. */}
             <div className="flex min-h-0 w-full flex-1 items-end justify-center border-b border-ink/15">
               <div
-                className="w-full max-w-14 transition-all duration-300"
+                className="w-full max-w-14 rounded-t-sm transition-all duration-300"
                 style={{
                   height: `${h}%`,
-                  background: d.color || '#0E7745',
+                  background: d.color || 'var(--color-indigo-500)',
                   opacity: hover == null || active ? 1 : 0.4,
                 }}
               />

@@ -2,7 +2,7 @@ import { BOOKING_STATUS, type BookingStatus } from '@/lib/bookings'
 import { cn } from '@/lib/cn'
 
 /**
- * Статус на слоте — белая плашка с точкой цвета статуса и названием.
+ * Статус на слоте — тёмная плашка с точкой цвета статуса и названием.
  * Слот — container: в узком слоте (неделя) остаётся только точка,
  * название видно в подсказке слота.
  */
@@ -17,12 +17,12 @@ export function StatusPill({
   return (
     <span
       className={cn(
-        'inline-flex shrink-0 items-center gap-1 bg-white px-1.5 py-[2px] text-[11px] font-semibold leading-none text-ink',
+        'inline-flex shrink-0 items-center gap-1 rounded-full bg-forest px-1.5 py-[2px] text-[11px] font-semibold leading-none text-ink',
         className,
       )}
     >
       <span
-        className="h-[7px] w-[7px] shrink-0"
+        className="h-[7px] w-[7px] shrink-0 rounded-full"
         style={{ background: dot }}
         aria-hidden="true"
       />
