@@ -52,7 +52,7 @@ export function GroupedDays({
       <div
         className={cn(
           'flex min-h-full flex-col',
-          days.length > 1 && 'min-w-[760px]',
+          days.length > 1 && 'min-w-[720px]',
         )}
       >
         <div

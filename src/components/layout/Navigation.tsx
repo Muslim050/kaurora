@@ -2,7 +2,8 @@
 
 import Link, { useLinkStatus } from 'next/link'
 import { usePathname } from 'next/navigation'
-import { navFor, sectionNo } from '@/lib/nav'
+import { Logo } from '@/components/Logo'
+import { HOME, navFor, sectionNo } from '@/lib/nav'
 import { useSessionUser } from '@/components/session/SessionProvider'
 import { cn } from '@/lib/cn'
 
@@ -15,58 +16,66 @@ const isActive = (pathname: string, href: string) =>
   pathname === href || pathname.startsWith(`${href}/`)
 
 /**
- * Разделы в строку, на тёмной шапке. Выбранный — светлый текст
- * с мятной планкой по нижнему краю шапки.
+ * Боковое меню на широком экране: логотип и разделы столбцом. Держится
+ * на месте при прокрутке страницы; выбранный раздел залит изумрудом.
  */
-export function DesktopNav() {
+export function Sidebar() {
   const items = useNavItems()
   const pathname = usePathname()
 
   return (
-    <nav className="hidden h-full items-stretch xl:flex">
-      {items.map((it, index) => {
-        const active = isActive(pathname, it.href)
-        return (
-          <Link
-            key={it.href}
-            href={it.href}
-            aria-current={active ? 'page' : undefined}
-            className={cn(
-              'group relative flex items-center gap-2 px-3 text-[13px] font-semibold transition-colors focus-ring',
-              active ? 'text-white' : 'text-white/70 hover:text-white',
-            )}
-          >
-            <span
+    <aside className="sticky top-0 z-30 hidden h-dvh w-60 shrink-0 flex-col border-r border-forest-line bg-forest text-white xl:flex">
+      <Link
+        href={HOME}
+        className="flex h-16 shrink-0 items-center border-b border-forest-line px-5 focus-ring"
+      >
+        <Logo size={36} inverted />
+      </Link>
+
+      <nav
+        aria-label="Разделы"
+        className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-3"
+      >
+        {items.map((it) => {
+          const active = isActive(pathname, it.href)
+          const Icon = it.icon
+          return (
+            <Link
+              key={it.href}
+              href={it.href}
+              aria-current={active ? 'page' : undefined}
               className={cn(
-                'font-mono text-[10px] font-semibold tracking-wider transition-colors',
+                'relative flex min-h-11 shrink-0 items-center gap-3 rounded-md px-3 py-2 text-[13px] font-semibold leading-tight transition-colors focus-ring',
                 active
-                  ? 'text-lime-300'
-                  : 'text-white/50 group-hover:text-white/70',
+                  ? 'bg-indigo-500 text-white'
+                  : 'text-white/70 hover:bg-white/5 hover:text-white',
               )}
             >
-              {sectionNo(index)}
-            </span>
-            <span className="whitespace-nowrap">{it.label}</span>
-            <NavBar active={active} />
-          </Link>
-        )
-      })}
-    </nav>
+              <Icon
+                size={18}
+                strokeWidth={1.75}
+                className="shrink-0"
+                aria-hidden="true"
+              />
+              <span className="min-w-0 flex-1">{it.label}</span>
+              <PendingMark />
+            </Link>
+          )
+        })}
+      </nav>
+    </aside>
   )
 }
 
-/** Планка под пунктом: мигает, пока раздел открывается, — клик виден сразу. */
-function NavBar({ active }: { active: boolean }) {
+/** Точка у пункта: мигает, пока раздел открывается, — клик виден сразу. */
+function PendingMark() {
   const { pending } = useLinkStatus()
   return (
     <span
+      aria-hidden="true"
       className={cn(
-        'absolute inset-x-3 bottom-0 h-[3px] transition-colors',
-        active
-          ? 'bg-lime-300'
-          : pending
-            ? 'bg-lime-300/70 motion-safe:animate-pulse'
-            : 'bg-transparent group-hover:bg-white/15',
+        'h-1.5 w-1.5 shrink-0',
+        pending ? 'bg-lime-300 motion-safe:animate-pulse' : 'bg-transparent',
       )}
     />
   )

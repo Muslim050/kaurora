@@ -368,16 +368,16 @@ export function OrdersView({
       ) : (
         <>
           <OrdersTable
-            className="hidden xl:block"
+            className="hidden min-[1520px]:block"
             rows={rows}
             firstIndex={(page - 1) * pageSize + 1}
             today={today}
             onOpen={setOpenId}
             onPay={setPayingId}
           />
-          {/* Таблице нужно 1200 px: уже — те же публикации карточками. */}
+          {/* Таблице нужно 1200 px рядом с меню: уже — те же публикации карточками. */}
           <OrderCards
-            className="xl:hidden"
+            className="min-[1520px]:hidden"
             rows={rows}
             today={today}
             onOpen={setOpenId}
