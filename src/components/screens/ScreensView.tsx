@@ -25,17 +25,20 @@ export function ScreensView({
   cities,
   brands,
   canEdit,
+  status = ALL,
 }: {
   rows: ScreenRow[]
   cities: string[]
   /** Бренды для формы ролика. */
   brands: BrandOption[]
   canEdit: boolean
+  /** Фильтр по статусу, с которым открыли раздел. */
+  status?: string
 }) {
   const router = useRouter()
   const [refreshing, startRefresh] = useTransition()
   const [query, setQuery] = useState('')
-  const [state, setState] = useState(ALL)
+  const [state, setState] = useState(status)
   const [pickedCity, setCity] = useState(ALL)
   // Город могли переименовать правкой — тогда фильтр по нему снимается.
   const city = cities.includes(pickedCity) ? pickedCity : ALL

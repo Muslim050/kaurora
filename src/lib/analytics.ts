@@ -21,6 +21,8 @@ export interface NetScreen {
 export interface NetVideo {
   id: string
   name: string
+  /** Бренд: ролики одного бренда — одна кампания. */
+  advertiserId: string
   duration: number
   /** С этой даты ролик идёт. */
   placementDate: string
@@ -133,6 +135,48 @@ export function analyticsRows(
 
 export type AnalyticsRow = ReturnType<typeof analyticsRows>[number]
 
+/** Строки за несколько дней: показы и время складываются, ролики сводятся. */
+export function periodRows(
+  screens: NetScreen[],
+  videos: NetVideo[],
+  dates: string[],
+  now: Date,
+): AnalyticsRow[] {
+  const [first, ...rest] = dates.map((d) =>
+    analyticsRows(screens, videos, d, now),
+  )
+  return first.map((row, i) =>
+    rest.reduce((sum, day) => {
+      const next = day[i]
+      const lines = new Map(sum.lines.map((l) => [l.videoId, l]))
+      for (const l of next.lines) {
+        const known = lines.get(l.videoId)
+        lines.set(l.videoId, {
+          ...l,
+          plays: l.plays + (known?.plays ?? 0),
+          seconds: l.seconds + (known?.seconds ?? 0),
+        })
+      }
+      return {
+        ...sum,
+        operating: sum.operating + next.operating,
+        plays: sum.plays + next.plays,
+        planned: sum.planned + next.planned,
+        adSeconds: sum.adSeconds + next.adSeconds,
+        lines: [...lines.values()],
+        currentId: sum.currentId ?? next.currentId,
+        currentName: sum.currentName ?? next.currentName,
+      }
+    }, row),
+  )
+}
+
+export type NetworkState = 'ok' | 'partial' | 'down' | 'empty'
+
+/** Сеть работает, пока на связи хотя бы половина экранов. */
+export const networkState = (online: number, total: number): NetworkState =>
+  !total ? 'empty' : !online ? 'down' : online * 2 >= total ? 'ok' : 'partial'
+
 /** Один отбор для таблицы и Excel. */
 export const filterRows = (
   rows: AnalyticsRow[],
@@ -167,9 +211,11 @@ export function networkOverview(
   videos: NetVideo[],
   today: string,
   now: Date,
+  /** Дни, за которые считаем показы. */
+  dates: string[] = [today],
 ) {
   const active = screens.filter((s) => s.state !== 'disabled')
-  const totals = analyticsTotals(analyticsRows(active, videos, today, now))
+  const totals = analyticsTotals(periodRows(active, videos, dates, now))
 
   // Семь полных суток: сегодняшние неполные выглядели бы провалом.
   const week = Array.from({ length: 7 }, (_, i) => {
@@ -193,22 +239,29 @@ export function networkOverview(
     (sum, s) => sum + Math.min(SLOTS, onAir(videos, s.id, today).length),
     0,
   )
-  const next = videos
+  const planned = videos
     .filter((v) => v.placementDate > today)
-    .sort((a, b) => a.placementDate.localeCompare(b.placementDate))[0]
+    .sort((a, b) => a.placementDate.localeCompare(b.placementDate))
+  const next = planned[0]
+  const live = videos.filter(
+    (v) =>
+      v.placementDate <= today &&
+      active.some((s) => v.screenIds.includes(s.id)),
+  )
 
   return {
     totals,
     week,
     deploy,
+    /** Экраны без связи и сорванные публикации. */
+    alerts: totals.screens - totals.online + deploy.failed,
+    /** Бренды, у которых есть ролики в эфире. */
+    campaigns: new Set(live.map((v) => v.advertiserId)).size,
     slots: { booked, total: active.length * SLOTS },
     content: {
       total: videos.length,
-      live: videos.filter(
-        (v) =>
-          v.placementDate <= today &&
-          active.some((s) => v.screenIds.includes(s.id)),
-      ).length,
+      live: live.length,
+      planned: planned.length,
       next: next ? { name: next.name, date: next.placementDate } : null,
     },
   }

@@ -28,6 +28,7 @@ export function StatCard({
   /** @type {'default' | 'accent' | 'success' | 'danger'} */
   tone = 'default',
   index = 0,
+  note = '',
 }) {
   return (
     <motion.div
@@ -63,6 +64,11 @@ export function StatCard({
           >
             {value}
           </p>
+          {note && (
+            <p className="mt-1.5 text-xs leading-tight text-ink-muted">
+              {note}
+            </p>
+          )}
         </div>
         {delta != null && (
           <span

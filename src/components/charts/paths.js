@@ -8,15 +8,15 @@ export function straightLine(points) {
 
 /**
  * Готовит точки и пути для area-графика.
+ * domain — границы оси; без них от нуля до максимума.
  * Возвращает { line, area, points } в координатах вьюпорта w×h.
  */
-export function buildArea(values, w, h, pad = 6) {
-  const max = Math.max(...values, 1)
-  const min = Math.min(...values, 0)
+export function buildArea(values, w, h, pad = 6, domain = null, left = pad) {
+  const [min, max] = domain ?? [Math.min(...values, 0), Math.max(...values, 1)]
   const range = max - min || 1
-  const stepX = (w - pad * 2) / Math.max(values.length - 1, 1)
+  const stepX = (w - left - pad) / Math.max(values.length - 1, 1)
   const points = values.map((v, i) => ({
-    x: pad + i * stepX,
+    x: left + i * stepX,
     y: pad + (h - pad * 2) * (1 - (v - min) / range),
   }))
   const line = straightLine(points)

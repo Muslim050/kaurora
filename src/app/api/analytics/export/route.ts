@@ -1,12 +1,12 @@
-import { analyticsRows, filterRows } from '@/lib/analytics'
+import { filterRows, periodRows } from '@/lib/analytics'
 import { parseAnalyticsQuery } from '@/lib/analyticsQuery'
 import { buildAnalyticsReport } from '@/lib/analyticsReport'
 import { getCurrentUser } from '@/lib/auth'
 import { loadNetwork } from '@/lib/data/network'
-import { formatDay, formatMoment } from '@/lib/dates'
+import { formatDay, formatMoment, formatPeriod } from '@/lib/dates'
 import { isStaffRole } from '@/lib/roles'
 
-/** Аналитика за день в Excel — по тем же фильтрам, что на странице. */
+/** Аналитика за день или период в Excel — по тем же фильтрам, что на странице. */
 export async function GET(request: Request) {
   const user = await getCurrentUser()
   if (!user) return new Response('Нужен вход', { status: 401 })
@@ -16,14 +16,18 @@ export async function GET(request: Request) {
 
   const params = new URL(request.url).searchParams
   const { screens, videos, now, today } = await loadNetwork()
-  const { date, status, q } = parseAnalyticsQuery(
+  const { dates, status, q } = parseAnalyticsQuery(
     (key) => params.get(key) ?? '',
     today,
   )
+  const single = dates.length === 1
+  const when = single
+    ? formatDay(dates[0])
+    : formatPeriod(dates[0], dates[dates.length - 1])
   const file = await buildAnalyticsReport(
-    filterRows(analyticsRows(screens, videos, date, now), { q, status }),
+    filterRows(periodRows(screens, videos, dates, now), { q, status }),
     [
-      `День: ${formatDay(date)}`,
+      `${single ? 'День' : 'Период'}: ${when}`,
       ...(q ? [`Поиск: ${q}`] : []),
       `Сформирован: ${formatMoment(now)} по Ташкенту`,
     ],
@@ -33,7 +37,7 @@ export async function GET(request: Request) {
     headers: {
       'Content-Type':
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-      'Content-Disposition': `attachment; filename="report.xlsx"; filename*=UTF-8''${encodeURIComponent(`Аналитика, ${formatDay(date)}.xlsx`)}`,
+      'Content-Disposition': `attachment; filename="report.xlsx"; filename*=UTF-8''${encodeURIComponent(`Аналитика, ${when}.xlsx`)}`,
       'Cache-Control': 'private, no-store',
       'X-Content-Type-Options': 'nosniff',
     },

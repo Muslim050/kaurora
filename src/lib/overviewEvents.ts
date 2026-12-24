@@ -1,34 +1,59 @@
 import type { NetScreen } from './analytics'
 
+export type EventKind = 'video' | 'live' | 'offline'
+
 export interface NetworkEvent {
   id: string
-  kind: 'video' | 'offline'
-  title: string
+  kind: EventKind
   details: string
   at: Date
 }
 
-/** Последние события сети: новые ролики и экраны, потерявшие связь. */
+export const EVENT_KIND: Record<
+  EventKind,
+  { title: string; status: string; tone: 'success' | 'danger' | 'indigo' }
+> = {
+  video: { title: 'Ролик добавлен', status: 'Выполнено', tone: 'success' },
+  live: { title: 'Ролик вышел в эфир', status: 'Активен', tone: 'indigo' },
+  offline: { title: 'Экран без связи', status: 'Внимание', tone: 'danger' },
+}
+
+/** Последние события сети: новые ролики, выход в эфир, потеря связи. */
 export function recentEvents(
   screens: NetScreen[],
-  videos: { id: string; name: string; screenIds: string[]; createdAt: Date }[],
+  videos: {
+    id: string
+    name: string
+    placementDate: string
+    screenIds: string[]
+    createdAt: Date
+  }[],
+  today: string,
   max = 6,
 ): NetworkEvent[] {
+  const about = (v: (typeof videos)[number]) =>
+    `«${v.name}», экранов: ${v.screenIds.length}`
   return [
     ...videos.map((v) => ({
       id: v.id,
       kind: 'video' as const,
-      title: 'Ролик добавлен',
-      details: `«${v.name}», экранов: ${v.screenIds.length}`,
+      details: about(v),
       at: v.createdAt,
     })),
+    ...videos
+      .filter((v) => v.placementDate <= today)
+      .map((v) => ({
+        id: v.id,
+        kind: 'live' as const,
+        details: about(v),
+        at: new Date(`${v.placementDate}T00:00:00+05:00`),
+      })),
     ...screens.flatMap((s) =>
       s.state === 'offline' && s.lastSeen
         ? [
             {
               id: s.id,
               kind: 'offline' as const,
-              title: 'Экран без связи',
               details: [s.name, s.city].filter(Boolean).join(', '),
               at: s.lastSeen,
             },

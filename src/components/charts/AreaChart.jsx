@@ -6,13 +6,16 @@ import { buildArea } from './paths'
 import { cn } from '@/lib/cn'
 
 /**
- * Интерактивный area-график: ломаная, ровная полупрозрачная заливка, тултип.
+ * Интерактивный area-график: ломаная, полупрозрачная заливка, тултип.
+ * ticks — деления оси значений слева; их края задают границы графика.
  *
  * @param {{
  *   data?: number[],
  *   labels?: string[],
  *   height?: number,
  *   color?: string,
+ *   ticks?: number[],
+ *   formatTick?: (value: number) => string,
  *   formatValue?: (value: number) => import('react').ReactNode,
  *   className?: string,
  * }} props
@@ -23,6 +26,8 @@ export function AreaChart({
   height = 240,
   color = 'var(--color-indigo-500)',
   formatValue = (v) => v,
+  ticks,
+  formatTick = String,
   className,
 }) {
   const [ref, { width }] = useSize()
@@ -33,7 +38,16 @@ export function AreaChart({
   const axisH = 26
   const w = Math.max(width, 80)
   const chartH = height - axisH
-  const { line, area, points } = buildArea(data, w, chartH, pad)
+  const left = ticks ? 52 : pad
+  const domain = ticks ? [ticks[0], ticks[ticks.length - 1]] : null
+  const { line, area, points } = buildArea(data, w, chartH, pad, domain, left)
+  // Направляющие: по делениям оси, а без неё — четвертями.
+  const guides = ticks
+    ? ticks.map((t) => ({
+        at: 1 - (t - domain[0]) / (domain[1] - domain[0] || 1),
+        label: formatTick(t),
+      }))
+    : [0.25, 0.5, 0.75].map((at) => ({ at, label: null }))
 
   const stepX = points.length > 1 ? points[1].x - points[0].x : 0
 
@@ -43,7 +57,7 @@ export function AreaChart({
     const x = e.clientX - rect.left
     const idx = Math.max(
       0,
-      Math.min(points.length - 1, Math.round((x - pad) / (stepX || 1))),
+      Math.min(points.length - 1, Math.round((x - left) / (stepX || 1))),
     )
     setHover(idx)
   }
@@ -72,19 +86,33 @@ export function AreaChart({
           </defs>
 
           {/* Горизонтальные направляющие */}
-          {[0.25, 0.5, 0.75].map((t) => (
-            <line
-              key={t}
-              x1={pad}
-              x2={w - pad}
-              y1={pad + (chartH - pad * 2) * t}
-              y2={pad + (chartH - pad * 2) * t}
-              stroke="currentColor"
-              className="text-ink/10"
-              strokeDasharray="2 4"
-              strokeWidth="1"
-            />
-          ))}
+          {guides.map(({ at, label }) => {
+            const y = pad + (chartH - pad * 2) * at
+            return (
+              <g key={at}>
+                <line
+                  x1={left}
+                  x2={w - pad}
+                  y1={y}
+                  y2={y}
+                  stroke="currentColor"
+                  className="text-ink/12"
+                  strokeDasharray={label ? undefined : '2 4'}
+                  strokeWidth="1"
+                />
+                {label && (
+                  <text
+                    x={left - 8}
+                    y={y + 3.5}
+                    textAnchor="end"
+                    className="fill-ink-soft text-[11px] tnum"
+                  >
+                    {label}
+                  </text>
+                )}
+              </g>
+            )
+          })}
 
           <path d={area} fill={`url(#fill-${gid})`} />
           <path
@@ -98,30 +126,31 @@ export function AreaChart({
 
           {/* Подписи оси X */}
           {labels.map((lb, i) =>
-            i % Math.ceil(labels.length / 6) === 0 ? (
+            i % Math.ceil(labels.length / 8) === 0 ? (
               <text
                 key={i}
                 x={points[i]?.x}
                 y={height - 6}
                 textAnchor="middle"
-                className="fill-ink-muted font-mono text-[9.5px]"
+                className="fill-ink-soft text-[11px] tnum"
               >
                 {lb}
               </text>
             ) : null,
           )}
 
-          {/* Точка последнего значения */}
-          {hp == null && points.length > 0 && (
+          {/* Точки значений; под курсором крупнее */}
+          {points.map((p, i) => (
             <circle
-              cx={points[points.length - 1].x}
-              cy={points[points.length - 1].y}
-              r="4"
+              key={i}
+              cx={p.x}
+              cy={p.y}
+              r="3.5"
               fill="white"
               stroke={color}
               strokeWidth="2"
             />
-          )}
+          ))}
 
           {/* Наведение */}
           {hp && (
