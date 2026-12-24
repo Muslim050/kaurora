@@ -1,6 +1,19 @@
+import { Suspense } from 'react'
 import { redirect } from 'next/navigation'
-import { HOME } from '@/lib/nav'
+import { Loader } from '@/components/ui/Loader'
+import { requireUser } from '@/lib/auth'
+import { homeFor } from '@/lib/nav'
 
 export default function Index() {
-  redirect(HOME)
+  return (
+    <Suspense fallback={<Loader />}>
+      <Start />
+    </Suspense>
+  )
+}
+
+/** У каждой роли свой стартовый раздел. */
+async function Start(): Promise<never> {
+  const user = await requireUser()
+  redirect(homeFor(user.role))
 }

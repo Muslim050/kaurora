@@ -2,7 +2,7 @@
 
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { HOME } from '@/lib/nav'
+import { homeFor } from '@/lib/nav'
 import { settleLoginAttempt, takeLoginAttempt } from '@/lib/rateLimit'
 import { clearSession, setSession } from '@/lib/session'
 import { verifyUser } from '@/lib/users'
@@ -55,7 +55,7 @@ export async function login(
 
   await settleLoginAttempt(ip, loginValue)
   await setSession({ sub: user.id, role: user.role })
-  redirect(HOME)
+  redirect(homeFor(user.role))
 }
 
 export async function logout() {

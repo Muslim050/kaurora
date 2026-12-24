@@ -1,7 +1,7 @@
 import 'server-only'
 import { cache } from 'react'
 import { redirect } from 'next/navigation'
-import { HOME, NAV } from './nav'
+import { NAV, homeFor } from './nav'
 import type { Role, SessionUser } from './roles'
 import { getSession } from './session'
 import { getUserById } from './users'
@@ -33,7 +33,7 @@ export async function requireUser(): Promise<SessionUser> {
 /** Пользователь с одной из ролей — иначе на стартовый раздел. */
 export async function requireRole(roles: readonly Role[]) {
   const user = await requireUser()
-  if (!roles.includes(user.role)) redirect(HOME)
+  if (!roles.includes(user.role)) redirect(homeFor(user.role))
   return user
 }
 

@@ -2,12 +2,11 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
 import { ChevronDown, LogOut, Menu, X } from 'lucide-react'
 import { Logo } from '@/components/Logo'
 import { Avatar } from '@/components/ui/Avatar'
 import { useSessionUser } from '@/components/session/SessionProvider'
-import { HOME, profileNavFor } from '@/lib/nav'
+import { homeFor } from '@/lib/nav'
 import { logout } from '@/app/actions/auth'
 import { cn } from '@/lib/cn'
 import { ROLE_INFO } from '@/lib/roles'
@@ -27,7 +26,6 @@ export function Topbar({
   bell?: ReactNode
 }) {
   const user = useSessionUser()
-  const pathname = usePathname()
   const [menu, setMenu] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
 
@@ -55,7 +53,7 @@ export function Topbar({
         </button>
 
         <Link
-          href={HOME}
+          href={homeFor(user?.role)}
           className="flex shrink-0 items-center pr-2 focus-ring xl:hidden"
         >
           <Logo size={36} inverted />
@@ -101,24 +99,6 @@ export function Topbar({
                   </p>
                   <p className="truncate text-xs text-ink-muted">{subtitle}</p>
                 </div>
-                {profileNavFor(user?.role).map((it) => {
-                  const active = pathname.startsWith(it.href)
-                  return (
-                    <Link
-                      key={it.href}
-                      href={it.href}
-                      onClick={() => setMenu(false)}
-                      aria-current={active ? 'page' : undefined}
-                      className={cn(
-                        'flex items-center gap-2 border-t border-line px-4 py-3 text-sm font-semibold transition-colors hover:bg-ink/4 focus-ring',
-                        active ? 'text-indigo-600' : 'text-ink',
-                      )}
-                    >
-                      <it.icon size={15} aria-hidden="true" />
-                      {it.label}
-                    </Link>
-                  )
-                })}
                 <form action={logout}>
                   <button
                     type="submit"

@@ -3,7 +3,7 @@
 import Link, { useLinkStatus } from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Logo } from '@/components/Logo'
-import { HOME, navFor, sectionNo } from '@/lib/nav'
+import { homeFor, navFor, sectionNo } from '@/lib/nav'
 import { useSessionUser } from '@/components/session/SessionProvider'
 import { cn } from '@/lib/cn'
 
@@ -21,12 +21,13 @@ const isActive = (pathname: string, href: string) =>
  */
 export function Sidebar() {
   const items = useNavItems()
+  const home = homeFor(useSessionUser()?.role)
   const pathname = usePathname()
 
   return (
     <aside className="sticky top-0 z-30 hidden h-dvh w-60 shrink-0 flex-col border-r border-forest-line bg-forest text-white xl:flex">
       <Link
-        href={HOME}
+        href={home}
         className="flex h-16 shrink-0 items-center border-b border-forest-line px-5 focus-ring"
       >
         <Logo size={36} inverted />

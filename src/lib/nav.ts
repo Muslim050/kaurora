@@ -8,12 +8,13 @@ import {
   GitCompareArrows,
   LayoutDashboard,
   MonitorPlay,
-  Users,
+  Settings,
   type LucideIcon,
 } from 'lucide-react'
 import { OWNERS, ROLES, STAFF, type Role } from './roles'
+import { HOME } from './routes'
 
-export { HOME } from './routes'
+export { HOME }
 
 export interface NavItem {
   href: string
@@ -21,10 +22,15 @@ export interface NavItem {
   /** Пояснение раздела — подзаголовок страницы. */
   description: string
   icon: LucideIcon
+  /** Кому раздел открыт, в том числе по прямой ссылке. */
   roles: readonly Role[]
-  /** Пункт меню профиля, а не строки разделов. */
-  inProfile?: boolean
+  /** Кому он виден в меню; не задано — всем, кому открыт. */
+  menu?: readonly Role[]
 }
+
+/** Публикации в соцсетях: работают по ссылке, в меню только у рекламодателя. */
+const ADVERTISER_ONLY: readonly Role[] = ['advertiser']
+const HIDDEN: readonly Role[] = []
 
 export const NAV: NavItem[] = [
   {
@@ -61,6 +67,7 @@ export const NAV: NavItem[] = [
     description: 'Бронирование временных слотов',
     icon: CalendarDays,
     roles: ROLES,
+    menu: ADVERTISER_ONLY,
   },
   {
     href: '/orders',
@@ -68,6 +75,7 @@ export const NAV: NavItem[] = [
     description: 'Публикации брендов: оплаты и статусы',
     icon: ClipboardList,
     roles: ROLES,
+    menu: ADVERTISER_ONLY,
   },
   {
     href: '/facts',
@@ -75,6 +83,7 @@ export const NAV: NavItem[] = [
     description: 'План публикаций и что вышло на самом деле',
     icon: GitCompareArrows,
     roles: STAFF,
+    menu: HIDDEN,
   },
   {
     href: '/advertisers',
@@ -82,6 +91,7 @@ export const NAV: NavItem[] = [
     description: 'Бренды, их договоры и реквизиты',
     icon: Building2,
     roles: STAFF,
+    menu: HIDDEN,
   },
   {
     href: '/directory',
@@ -89,27 +99,23 @@ export const NAV: NavItem[] = [
     description: 'Форматы публикаций и их цвета в календаре',
     icon: BookOpen,
     roles: STAFF,
+    menu: HIDDEN,
   },
   {
     href: '/staff',
-    label: 'Сотрудники и роли',
+    label: 'Настройки',
     description: 'Кто работает на площадке и что ему можно',
-    icon: Users,
+    icon: Settings,
     roles: OWNERS,
-    inProfile: true,
   },
 ]
 
-const allowed = (role: Role | undefined, inProfile: boolean) =>
-  NAV.filter(
-    (item) =>
-      !!role && item.roles.includes(role) && !!item.inProfile === inProfile,
-  )
+/** Разделы меню для роли. */
+export const navFor = (role: Role | undefined) =>
+  NAV.filter((item) => !!role && (item.menu ?? item.roles).includes(role))
 
-/** Разделы в шапке. */
-export const navFor = (role: Role | undefined) => allowed(role, false)
-/** Пункты меню профиля — под именем пользователя. */
-export const profileNavFor = (role: Role | undefined) => allowed(role, true)
+/** Куда попадает роль после входа: первый пункт её меню. */
+export const homeFor = (role: Role | undefined) => navFor(role)[0]?.href ?? HOME
 
 /** Номер раздела на «указателе»: 01, 02… */
 export const sectionNo = (index: number) => String(index + 1).padStart(2, '0')
