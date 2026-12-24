@@ -1,9 +1,8 @@
 import { Suspense } from 'react'
 import type { Metadata } from 'next'
-import { PageHeader } from '@/components/PageHeader'
 import { NoScreens } from '../screens/shared'
+import { AnalyticsHeader } from '@/components/analytics/AnalyticsHeader'
 import { AnalyticsView } from '@/components/analytics/AnalyticsView'
-import { DemoBadge } from '@/components/ui/DemoBadge'
 import { Loader } from '@/components/ui/Loader'
 import { analyticsRows } from '@/lib/analytics'
 import { parseAnalyticsQuery } from '@/lib/analyticsQuery'
@@ -16,16 +15,16 @@ export const metadata: Metadata = { title: 'Аналитика' }
 /** День живёт в адресе: ?date=2026-12-23 */
 export default function Page({ searchParams }: PageProps<'/analytics'>) {
   return (
-    <>
-      <PageHeader
-        title="Аналитика"
-        badge={<DemoBadge what="показы, время работы и связь" />}
-        subtitle="Показы и время работы по экранам за выбранный день."
-      />
-      <Suspense fallback={<Loader />}>
-        <Analytics searchParams={searchParams} />
-      </Suspense>
-    </>
+    <Suspense
+      fallback={
+        <>
+          <AnalyticsHeader />
+          <Loader />
+        </>
+      }
+    >
+      <Analytics searchParams={searchParams} />
+    </Suspense>
   )
 }
 
@@ -35,13 +34,25 @@ async function Analytics({
   const user = await requireSection('/analytics')
   const sp = await searchParams
   const { screens, videos, now, today } = await loadNetwork()
-  if (screens.length === 0) return <NoScreens canEdit={isEditor(user.role)} />
+  if (screens.length === 0) {
+    return (
+      <>
+        <AnalyticsHeader />
+        <NoScreens canEdit={isEditor(user.role)} />
+      </>
+    )
+  }
 
   const { date } = parseAnalyticsQuery((k) => String(sp[k] ?? ''), today)
   return (
     <AnalyticsView
       rows={analyticsRows(screens, videos, date, now)}
-      files={videos.map(({ id, name, file }) => ({ id, name, file }))}
+      files={videos.map(({ id, name, file, duration }) => ({
+        id,
+        name,
+        file,
+        duration,
+      }))}
       date={date}
       today={today}
       now={now}

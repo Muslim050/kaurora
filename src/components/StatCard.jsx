@@ -58,7 +58,7 @@ export function StatCard({
           </p>
           <p
             className={cn(
-              'mt-1.5 whitespace-nowrap font-display text-[22px] font-bold leading-none tracking-[-0.02em] tnum sm:text-[30px]',
+              'mt-1.5 font-display text-[21px] font-bold leading-none tracking-[-0.02em] tnum sm:whitespace-nowrap sm:text-[30px]',
               TONES[tone].value,
             )}
           >

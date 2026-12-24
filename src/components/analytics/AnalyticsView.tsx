@@ -3,6 +3,7 @@
 import { Fragment, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import {
+  Activity,
   ArrowDown,
   ArrowUp,
   ChevronDown,
@@ -10,12 +11,15 @@ import {
   Clock,
   Download,
   Monitor,
-  PlayCircle,
-  Wifi,
+  MonitorCheck,
+  Play,
+  SquarePlay,
+  type LucideIcon,
 } from 'lucide-react'
 import { StatCard } from '@/components/StatCard'
 import { ListSearch } from '@/components/advertisers/ListSearch'
-import { VideoThumb } from '@/components/content/parts'
+import { linkButton } from '@/components/errors/ErrorScreen'
+import { Pager } from '@/components/orders/Pager'
 import { ALL } from '@/components/screens/CityFilter'
 import { StateBadge } from '@/components/screens/parts'
 import { DatePicker } from '@/components/ui/DatePicker'
@@ -29,10 +33,14 @@ import {
   type AnalyticsRow,
 } from '@/lib/analytics'
 import { cn } from '@/lib/cn'
+import { paginate } from '@/lib/paginate'
 import type { AttachedFile } from '@/lib/files'
 import { SCREEN_STATE } from '@/lib/screens'
 import { formatSeconds } from '@/lib/videos'
+import { AnalyticsHeader } from './AnalyticsHeader'
+import { NowPlaying } from './NowPlaying'
 
+const cell = 'py-3 align-middle'
 const num = (n: number) => n.toLocaleString('ru-RU')
 
 const COLUMNS = {
@@ -62,6 +70,7 @@ function compare(a: AnalyticsRow, b: AnalyticsRow, key: SortKey) {
 interface VideoFile {
   id: string
   name: string
+  duration: number
   file: AttachedFile
 }
 
@@ -87,6 +96,8 @@ export function AnalyticsView({
     key: 'plays',
     desc: true,
   })
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(25)
   const [openId, setOpenId] = useState<string | null>(null)
 
   const found = filterRows(rows, { q: query, status })
@@ -95,25 +106,50 @@ export function AnalyticsView({
       compare(a, b, sort.key) * (sort.desc ? -1 : 1) ||
       a.name.localeCompare(b.name, 'ru'),
   )
+  const shown = paginate(sorted, page, pageSize)
   // Итоги — из тех же строк, что в таблице.
   const totals = analyticsTotals(found)
   const report = new URLSearchParams({ date, status, q: query.trim() })
 
   return (
     <>
-      <div className="mb-6 grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <AnalyticsHeader>
+        <div className="w-52">
+          <DatePicker
+            name="date"
+            value={date}
+            max={today}
+            onChange={(next) =>
+              startLoading(() =>
+                router.replace(`/analytics?date=${next}`, { scroll: false }),
+              )
+            }
+          />
+        </div>
+        {/* Обычная ссылка: файл скачивается с теми же фильтрами. */}
+        <a
+          href={`/api/analytics/export?${report}`}
+          download
+          title="Скачать отчёт по этим фильтрам"
+          className={linkButton(true)}
+        >
+          <Download size={17} aria-hidden="true" />
+          Скачать отчёт
+        </a>
+      </AnalyticsHeader>
+      <div className="mb-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
         <StatCard label="Экранов" value={totals.screens} icon={Monitor} />
         <StatCard
           label="Онлайн"
           value={totals.online}
-          icon={Wifi}
+          icon={MonitorCheck}
           tone="success"
           index={1}
         />
         <StatCard
           label="Показов"
           value={num(totals.plays)}
-          icon={PlayCircle}
+          icon={SquarePlay}
           tone="accent"
           index={2}
         />
@@ -126,42 +162,12 @@ export function AnalyticsView({
         />
       </div>
 
-      <div className="mb-4 grid gap-3 sm:grid-cols-[1fr_1fr_auto] lg:w-[620px]">
-        <SelectField
-          name="statusFilter"
-          label="Статус"
-          value={status}
-          onChange={setStatus}
-          options={[
-            { value: ALL, label: 'Все статусы' },
-            { value: 'online', label: SCREEN_STATE.online.label },
-            { value: 'offline', label: SCREEN_STATE.offline.label },
-          ]}
-        />
-        <DatePicker
-          name="date"
-          value={date}
-          max={today}
-          onChange={(next) =>
-            startLoading(() =>
-              router.replace(`/analytics?date=${next}`, { scroll: false }),
-            )
-          }
-        />
-        {/* Обычная ссылка: файл скачивается с теми же фильтрами. */}
-        <a
-          href={`/api/analytics/export?${report}`}
-          download
-          title="Скачать отчёт по этим фильтрам"
-          className="flex h-11 items-center justify-center gap-2 rounded-md border border-ink/25 bg-surface px-4 text-sm font-semibold text-ink transition-colors hover:border-ink focus-ring"
-        >
-          <Download size={16} aria-hidden="true" />
-          Excel
-        </a>
-      </div>
       <ListSearch
         value={query}
-        onChange={setQuery}
+        onChange={(next) => {
+          setQuery(next)
+          setPage(1)
+        }}
         placeholder="Название, ID или адрес экрана"
         found={found.length}
         total={rows.length}
@@ -169,8 +175,26 @@ export function AnalyticsView({
         onReset={() => {
           setQuery('')
           setStatus(ALL)
+          setPage(1)
         }}
-      />
+      >
+        <div className="w-full sm:w-60">
+          <SelectField
+            name="statusFilter"
+            label="Статус"
+            value={status}
+            onChange={(next) => {
+              setStatus(next)
+              setPage(1)
+            }}
+            options={[
+              { value: ALL, label: 'Все статусы' },
+              { value: 'online', label: SCREEN_STATE.online.label },
+              { value: 'offline', label: SCREEN_STATE.offline.label },
+            ]}
+          />
+        </div>
+      </ListSearch>
 
       {sorted.length > 0 ? (
         <div
@@ -196,13 +220,14 @@ export function AnalyticsView({
                     >
                       <button
                         type="button"
-                        onClick={() =>
+                        onClick={() => {
                           setSort((s) => ({
                             key,
                             desc:
                               s.key === key ? !s.desc : BIG_FIRST.includes(key),
                           }))
-                        }
+                          setPage(1)
+                        }}
                         className={cn(
                           'inline-flex items-center gap-1.5 whitespace-nowrap focus-ring hover:text-indigo-600',
                           on && 'text-indigo-600',
@@ -220,7 +245,7 @@ export function AnalyticsView({
               </tr>
             </thead>
             <tbody>
-              {sorted.map((r) => {
+              {shown.rows.map((r) => {
                 const open = r.id === openId
                 const toggle = () => setOpenId(open ? null : r.id)
                 return (
@@ -229,36 +254,49 @@ export function AnalyticsView({
                       onClick={toggle}
                       className={cn(
                         'cursor-pointer',
-                        open && 'bg-indigo-50/60',
+                        open &&
+                          'bg-ink/[0.05] shadow-[inset_4px_0_0_var(--color-indigo-500)] [&>td]:border-b-0',
                       )}
                     >
-                      <Td className="min-w-[190px]">
-                        <span className="block font-semibold text-ink [overflow-wrap:anywhere]">
-                          {r.name}
-                        </span>
-                        <span className="text-xs text-ink-muted">
-                          {r.place || r.code}
+                      <Td className={`${cell} min-w-[230px]`}>
+                        <span className="flex items-center gap-3">
+                          <Monitor
+                            size={24}
+                            strokeWidth={1.75}
+                            className="shrink-0 text-ink"
+                            aria-hidden="true"
+                          />
+                          <span className="min-w-0">
+                            <span className="block font-semibold leading-tight text-ink [overflow-wrap:anywhere]">
+                              {r.name}
+                            </span>
+                            <span className="text-xs text-ink-muted">
+                              {r.place || r.code}
+                            </span>
+                          </span>
                         </span>
                       </Td>
-                      <Td>
+                      <Td className={cell}>
                         <StateBadge state={r.state} />
                       </Td>
-                      <Td className="font-semibold text-ink tnum">
-                        {num(r.plays)}
+                      <Td className={cell}>
+                        <Plays value={r.plays} />
                       </Td>
-                      <Td className="whitespace-nowrap tnum">
+                      <Td className={`${cell} whitespace-nowrap tnum`}>
                         {formatHours(r.adSeconds)}
                       </Td>
-                      <Td className="whitespace-nowrap tnum">
+                      <Td className={`${cell} whitespace-nowrap tnum`}>
                         {formatHours(r.operating)}
                       </Td>
-                      <Td className="min-w-[160px] [overflow-wrap:anywhere]">
+                      <Td
+                        className={`${cell} min-w-[160px] [overflow-wrap:anywhere]`}
+                      >
                         {r.currentName ?? '—'}
                       </Td>
-                      <Td className="whitespace-nowrap tnum">
+                      <Td className={`${cell} whitespace-nowrap tnum`}>
                         {formatAgo(r.lastSeen, now)}
                       </Td>
-                      <Td>
+                      <Td className={cell}>
                         <button
                           type="button"
                           aria-expanded={open}
@@ -284,7 +322,7 @@ export function AnalyticsView({
                       <tr>
                         <td
                           colSpan={8}
-                          className="border-b border-l-4 border-line border-l-indigo-500 bg-paper/50 p-0"
+                          className="border-b border-line bg-ink/[0.05] p-0 shadow-[inset_4px_0_0_var(--color-indigo-500)]"
                         >
                           <Details
                             row={r}
@@ -299,6 +337,16 @@ export function AnalyticsView({
               })}
             </tbody>
           </Table>
+          <Pager
+            page={shown.page}
+            pageSize={pageSize}
+            total={sorted.length}
+            onPage={setPage}
+            onPageSize={(size) => {
+              setPageSize(size)
+              setPage(1)
+            }}
+          />
         </div>
       ) : (
         !query && (
@@ -321,78 +369,119 @@ function Details({
   video?: VideoFile
   now: Date
 }) {
+  const facts: [icon: LucideIcon, value: string, label: string][] = [
+    [Play, num(r.plays), 'подтверждённых показов'],
+    [Clock, formatHours(r.operating), 'работал экран'],
+    [Monitor, formatHours(r.adSeconds), 'шла реклама'],
+    [Activity, formatAgo(r.lastSeen, now), 'последняя связь'],
+  ]
   return (
     // Таблица на телефоне шире экрана — подробности держим в видимой части.
-    <div className="sticky left-0 grid w-[min(100%,calc(100vw-3rem))] gap-5 p-4 lg:grid-cols-[240px_200px_minmax(0,1fr)]">
-      <div className="min-w-0">
-        {video ? (
-          <>
-            <VideoThumb video={video} className="max-w-[320px]" />
-            <p className="mt-2 text-xs text-ink-muted">Сейчас на экране</p>
-            <p className="text-sm font-semibold text-ink [overflow-wrap:anywhere]">
-              {video.name}
+    <div className="sticky left-0 w-[min(100%,calc(100vw-3rem))] p-3 sm:p-4">
+      <div className="grid gap-6 rounded-xl border border-line bg-surface p-3 sm:p-4 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)] xl:grid-cols-[minmax(0,360px)_260px_minmax(0,1fr)]">
+        <div className="min-w-0">
+          {video ? (
+            <NowPlaying key={video.id} {...video} />
+          ) : (
+            <p className="flex aspect-video items-center justify-center rounded-lg bg-hatch px-4 text-center text-sm text-ink-muted">
+              {r.state === 'offline'
+                ? 'Экран без связи'
+                : r.lines.length
+                  ? 'Показы за прошедший день'
+                  : 'Роликов в эфире нет'}
             </p>
-          </>
-        ) : (
-          <p className="flex aspect-video max-w-[320px] items-center justify-center rounded-lg bg-hatch px-4 text-center text-sm text-ink-muted">
-            {r.state === 'offline'
-              ? 'Экран без связи'
-              : r.lines.length
-                ? 'Показы за прошедший день'
-                : 'Роликов в эфире нет'}
+          )}
+        </div>
+        <div className="min-w-0">
+          <p className="mb-3 font-display text-[16px] font-bold text-ink [overflow-wrap:anywhere]">
+            {video?.name ?? r.name}
           </p>
-        )}
-      </div>
-      <dl className="space-y-3">
-        {[
-          ['Показы', num(r.plays)],
-          ['Время рекламы', formatHours(r.adSeconds)],
-          ['Время работы', formatHours(r.operating)],
-          ['Последняя связь', formatAgo(r.lastSeen, now)],
-        ].map(([label, value]) => (
-          <div key={label}>
-            <dt className="text-xs text-ink-muted">{label}</dt>
-            <dd className="font-semibold text-ink tnum">{value}</dd>
-          </div>
-        ))}
-      </dl>
-      <div className="min-w-0">
-        <p className="mb-2 font-display text-[15px] font-bold text-ink">
-          Показы по роликам
-        </p>
-        {r.lines.length ? (
-          <Table className="min-w-[420px]">
-            <thead>
-              <tr>
-                <Th>Ролик</Th>
-                <Th>Длительность</Th>
-                <Th>Показы</Th>
-                <Th>Всего</Th>
-              </tr>
-            </thead>
-            <tbody>
-              {r.lines.map((l) => (
-                <Tr key={l.videoId}>
-                  <Td className="[overflow-wrap:anywhere]">{l.name}</Td>
-                  <Td className="whitespace-nowrap tnum">
-                    {formatSeconds(l.duration)}
-                  </Td>
-                  <Td className="font-semibold text-ink tnum">
-                    {num(l.plays)}
-                  </Td>
-                  <Td className="whitespace-nowrap tnum">
-                    {formatHours(l.seconds)}
-                  </Td>
-                </Tr>
-              ))}
-            </tbody>
-          </Table>
-        ) : (
-          <p className="text-sm text-ink-muted">
-            В этот день роликов на экране не было.
+          <dl className="space-y-3">
+            {facts.map(([Icon, value, label]) => (
+              <div key={label} className="flex items-center gap-3">
+                <Icon
+                  size={20}
+                  strokeWidth={1.75}
+                  className="shrink-0 text-indigo-500"
+                  aria-hidden="true"
+                />
+                <div className="flex min-w-0 flex-col-reverse">
+                  <dt className="text-xs text-ink-soft">{label}</dt>
+                  <dd className="font-bold leading-tight text-ink tnum">
+                    {value}
+                  </dd>
+                </div>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <div className="min-w-0 border-line lg:col-span-2 xl:col-span-1 xl:border-l xl:pl-6">
+          <p className="mb-3 font-display text-[16px] font-bold text-ink">
+            Показы по роликам
           </p>
-        )}
+          {r.lines.length ? (
+            <Table className="min-w-[420px]">
+              <thead>
+                <tr>
+                  <Th>Ролик</Th>
+                  <Th>Длительность</Th>
+                  <Th>Показы</Th>
+                  <Th>Время в эфире</Th>
+                </tr>
+              </thead>
+              <tbody>
+                {r.lines.map((l) => (
+                  <Tr key={l.videoId} className="last:[&>td]:border-b">
+                    <Td className="py-2.5 align-middle [overflow-wrap:anywhere]">
+                      {l.name}
+                    </Td>
+                    <Td className="whitespace-nowrap py-2.5 align-middle tnum">
+                      {formatSeconds(l.duration)}
+                    </Td>
+                    <Td className="py-2.5 align-middle">
+                      <Plays value={l.plays} />
+                    </Td>
+                    <Td className="whitespace-nowrap py-2.5 align-middle tnum">
+                      {formatHours(l.seconds)}
+                    </Td>
+                  </Tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr className="font-bold text-ink">
+                  <th scope="row" colSpan={2} className="px-4 py-3 text-left">
+                    Итого
+                  </th>
+                  <td className="px-4 py-3">
+                    <Plays value={r.plays} />
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-3 tnum">
+                    {formatHours(r.adSeconds)}
+                  </td>
+                </tr>
+              </tfoot>
+            </Table>
+          ) : (
+            <p className="text-sm text-ink-muted">
+              В этот день роликов на экране не было.
+            </p>
+          )}
+        </div>
       </div>
     </div>
+  )
+}
+
+/** Число показов оранжевой пилюлей; ноль — серой, чтобы не спорил с делом. */
+function Plays({ value }: { value: number }) {
+  return (
+    <span
+      className={cn(
+        'inline-block min-w-12 rounded-full px-2.5 py-0.5 text-center text-[13px] font-bold tnum',
+        value ? 'bg-indigo-500 text-white' : 'bg-ink/12 text-ink-soft',
+      )}
+    >
+      {num(value)}
+    </span>
   )
 }
