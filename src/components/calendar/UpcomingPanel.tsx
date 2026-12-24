@@ -474,7 +474,7 @@ function NowLine({ time }: { time?: string }) {
       aria-hidden="true"
       className="group relative ml-1 h-[2px] bg-danger before:absolute before:-inset-y-1.5 before:inset-x-0"
     >
-      <span className="absolute -left-[4px] -top-[4px] h-[10px] w-[10px] bg-danger" />
+      <span className="absolute -left-[4px] -top-[4px] h-[10px] w-[10px] rounded-full bg-danger" />
       {time && <NowTag time={time} className="z-10 group-hover:opacity-100" />}
     </li>
   )

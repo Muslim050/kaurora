@@ -225,7 +225,7 @@ export function MediaThumb({
           className="h-full w-full object-cover"
         />
         <span className="absolute inset-0 flex items-center justify-center">
-          <span className="flex h-8 w-8 items-center justify-center bg-forest/70 text-white">
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-forest/70 text-white">
             <Play size={15} fill="currentColor" />
           </span>
         </span>

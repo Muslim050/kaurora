@@ -299,6 +299,11 @@
     color: #fff;
   }
 
+  /* У поиска свой крестик, с подписью. */
+  input[type='search']::-webkit-search-cancel-button {
+    display: none;
+  }
+
   /* Тонкий скроллбар */
   ::-webkit-scrollbar {
     width: 10px;

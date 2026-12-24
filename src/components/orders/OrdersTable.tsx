@@ -46,7 +46,7 @@ export function OrdersTable({
               <th
                 key={h}
                 className={cn(
-                  'eyebrow border-b border-line bg-paper/60 px-2.5 py-3 text-left font-semibold text-ink-muted',
+                  'border-b border-line bg-ink/[0.05] px-2.5 py-3 text-left text-[13px] font-bold text-ink',
                   i === 0 && 'pl-4',
                   (h === 'Остаток' || h === 'Договор') && 'text-right',
                   h === 'Договор' && 'hidden pr-4 min-[1584px]:table-cell',

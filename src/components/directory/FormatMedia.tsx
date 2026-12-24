@@ -117,7 +117,7 @@ export function FormatMedia({ format }: { format: FormatShowcase }) {
               type="button"
               {...trigger(i)}
               aria-label={`Смотреть: ${m.name}`}
-              className="h-12 w-20 shrink-0 cursor-zoom-in overflow-hidden bg-forest focus-ring"
+              className="h-12 w-20 shrink-0 cursor-zoom-in overflow-hidden rounded-md bg-forest focus-ring"
             >
               <MediaThumb file={m} />
             </button>
@@ -130,7 +130,7 @@ export function FormatMedia({ format }: { format: FormatShowcase }) {
         createPortal(
           <div
             aria-hidden="true"
-            className="pointer-events-none fixed z-40 overflow-hidden border-t-4 border-indigo-500 bg-forest shadow-lift"
+            className="pointer-events-none fixed z-40 overflow-hidden rounded-xl border border-line bg-forest-soft shadow-lift"
             style={{ top: peek.top, left: peek.left, width: PEEK_WIDTH }}
           >
             <div className="aspect-[16/10] w-full">

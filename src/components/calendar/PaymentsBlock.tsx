@@ -179,7 +179,7 @@ function PaymentRow({
 
   return (
     <li className="flex items-center gap-3 px-3 py-2.5">
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center bg-success/10 font-mono text-[11px] font-bold text-success">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-success/10 font-mono text-[11px] font-bold text-success">
         {String(index).padStart(2, '0')}
       </span>
       <div className="min-w-0 flex-1">
@@ -205,7 +205,7 @@ function PaymentRow({
               type="button"
               onClick={remove}
               disabled={pending}
-              className="bg-danger px-2 py-1 text-xs font-semibold text-white disabled:opacity-60"
+              className="rounded-md bg-danger px-2 py-1 text-xs font-semibold text-forest disabled:opacity-60"
             >
               {pending ? '…' : 'Удалить'}
             </button>

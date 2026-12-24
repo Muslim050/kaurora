@@ -289,7 +289,7 @@ export function TimeGrid({
                           {/* Метка выступает за ячейку — ловит наведение сама. */}
                           <span
                             onPointerEnter={() => setNowHover(true)}
-                            className="pointer-events-auto absolute -left-[5px] -top-[4px] h-[10px] w-[10px] bg-danger"
+                            className="pointer-events-auto absolute -left-[5px] -top-[4px] h-[10px] w-[10px] rounded-full bg-danger"
                           />
                           <NowTag time={now.time} shown={nowHover} />
                         </div>

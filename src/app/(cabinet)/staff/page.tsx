@@ -17,8 +17,8 @@ import { STAFF_TABS } from './tabs'
 export const metadata: Metadata = { title: 'Сотрудники и роли' }
 
 const ROLE_TONE: Record<StaffRole, BadgeTone> = {
-  admin: 'success',
-  manager: 'indigo',
+  admin: 'indigo',
+  manager: 'info',
   viewer: 'muted',
 }
 

@@ -14,11 +14,11 @@ export const BOOKING_STATUS: Record<
   BookingStatus,
   { label: string; tone: BadgeTone; dot: string }
 > = {
-  sent: { label: 'Отправлен', tone: 'indigo', dot: '#1E6FD9' },
-  received: { label: 'Получен', tone: 'muted', dot: '#546E7A' },
-  reviewing: { label: 'Рассматривается', tone: 'warning', dot: '#C77800' },
-  active: { label: 'Активен', tone: 'success', dot: '#12894C' },
-  completed: { label: 'Выполнен', tone: 'muted', dot: '#75827B' },
+  sent: { label: 'Отправлен', tone: 'indigo', dot: '#5AA6FF' },
+  received: { label: 'Получен', tone: 'muted', dot: '#9DB4C0' },
+  reviewing: { label: 'Рассматривается', tone: 'warning', dot: '#FFB020' },
+  active: { label: 'Активен', tone: 'success', dot: '#3BF84A' },
+  completed: { label: 'Выполнен', tone: 'muted', dot: '#8B929C' },
 }
 
 export const isBookingStatus = (v: unknown): v is BookingStatus =>

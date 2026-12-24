@@ -237,7 +237,7 @@ export function FactsView({
                   <th
                     key={h || 'action'}
                     className={cn(
-                      'eyebrow border-b border-line bg-paper/60 px-3 py-3 text-left font-semibold text-ink-muted',
+                      'border-b border-line bg-ink/[0.05] px-3 py-3 text-left text-[13px] font-bold text-ink',
                       i === 0 && 'pl-5',
                       h === '' && 'pr-5',
                     )}

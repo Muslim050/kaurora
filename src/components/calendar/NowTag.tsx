@@ -14,7 +14,7 @@ export function NowTag({
   return (
     <span
       className={cn(
-        'pointer-events-none absolute bottom-[6px] left-2 whitespace-nowrap bg-danger px-1.5 py-[3px] font-mono text-[11px] font-semibold leading-none text-white tnum shadow-lift transition-opacity duration-100',
+        'pointer-events-none absolute bottom-[6px] left-2 whitespace-nowrap rounded-full bg-danger px-1.5 py-[3px] font-mono text-[11px] font-semibold leading-none text-forest tnum shadow-lift transition-opacity duration-100',
         !shown && 'opacity-0',
         className,
       )}
