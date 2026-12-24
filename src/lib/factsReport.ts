@@ -7,7 +7,7 @@ import type { CheckedBooking, FactsTotals } from '@/lib/data/facts'
 import { VERDICT, plannedAt, shiftMinutes, type Verdict } from '@/lib/facts'
 
 /** Ячейка отчёта: значение и оформление, как их ждёт write-excel-file. */
-interface Cell {
+export interface Cell {
   value?: string | number | Date
   type?: StringConstructor | NumberConstructor | DateConstructor
   format?: string
@@ -23,8 +23,8 @@ interface Cell {
   borderColor?: string
 }
 
-const INK = '#0B1A13'
-const MUTED = '#5A665F'
+export const INK = '#0B1A13'
+export const MUTED = '#5A665F'
 const LINE = '#D5DAD7'
 const VERDICT_COLOR: Record<Verdict, string> = {
   waiting: '#1E6FD9',
@@ -54,19 +54,19 @@ const LINK_COLUMN = 'N'
 /** Дата для Excel: пояса в нём нет, поэтому кладём время по Ташкенту. */
 const local = (moment: Date) => new Date(moment.getTime() + 5 * 3_600_000)
 
-const boxed: Cell = {
+export const boxed: Cell = {
   borderStyle: 'thin',
   borderColor: LINE,
   alignVertical: 'top',
 }
-const textCell = (value: string | null, extra: Cell = {}): Cell => ({
+export const textCell = (value: string | null, extra: Cell = {}): Cell => ({
   ...boxed,
   type: String,
   value: value || '—',
   wrap: true,
   ...extra,
 })
-const numberCell = (value: number | null, format = '#,##0'): Cell =>
+export const numberCell = (value: number | null, format = '#,##0'): Cell =>
   value === null
     ? { ...boxed, type: String, value: '—', align: 'right' }
     : { ...boxed, type: Number, value, format }

@@ -1,5 +1,13 @@
 /**
- * Кольцевая диаграмма. data: [{ label, value, color }]
+ * Кольцевая диаграмма.
+ *
+ * @param {{
+ *   data?: { label: string, value: number, color: string }[],
+ *   size?: number,
+ *   thickness?: number,
+ *   centerLabel?: import('react').ReactNode,
+ *   centerValue?: import('react').ReactNode,
+ * }} props
  */
 export function DonutChart({
   data = [],

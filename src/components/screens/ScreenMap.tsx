@@ -23,8 +23,62 @@ const PIN: Record<ScreenState, string> = {
 const ASPECT = 8 / 5
 
 type Located = ScreenRow & { lat: number; lng: number }
-const isLocated = (s: ScreenRow): s is Located =>
+export const isLocated = (s: ScreenRow): s is Located =>
   s.lat !== null && s.lng !== null
+
+/** Метки экранов на схеме. */
+export function ScreenPins({
+  rows,
+  picked,
+  onPick,
+}: {
+  rows: Located[]
+  picked: string | null
+  onPick: (id: string) => void
+}) {
+  const pins = projectPoints(rows, ASPECT)
+  return (
+    <div className="relative aspect-[8/5] overflow-hidden border border-line bg-forest bg-blueprint bg-[length:32px_32px]">
+      {pins.length === 0 && (
+        <p className="absolute inset-0 flex items-center justify-center px-6 text-center text-sm text-white/80">
+          Координат нет, показывать нечего. Их добавляют в карточке экрана на
+          вкладке «Список».
+        </p>
+      )}
+      {pins.map((s) => {
+        const on = s.id === picked
+        return (
+          <button
+            key={s.id}
+            type="button"
+            aria-pressed={on}
+            aria-label={`${s.name}, ${SCREEN_STATE[s.state].label}`}
+            onClick={() => onPick(s.id)}
+            style={{ left: `${s.x}%`, top: `${s.y}%` }}
+            className={cn(
+              'group absolute flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center text-white hover:z-20 focus-visible:z-20 focus-ring',
+              PIN[s.state],
+              on ? 'z-10 ring-2 ring-white' : 'ring-1 ring-white/40',
+            )}
+          >
+            <Monitor size={16} aria-hidden="true" />
+            {/* В правой половине подпись раскрывается влево. */}
+            <span
+              className={cn(
+                'pointer-events-none absolute top-1/2 max-w-36 -translate-y-1/2 truncate bg-surface px-2 py-1 text-xs font-semibold text-ink shadow-lift',
+                s.x > 50 ? 'right-[calc(100%+6px)]' : 'left-[calc(100%+6px)]',
+                !on &&
+                  'invisible group-hover:visible group-focus-visible:visible',
+              )}
+            >
+              {s.name}
+            </span>
+          </button>
+        )
+      })}
+    </div>
+  )
+}
 
 /** Схема расположения по координатам: без улиц, но с верными расстояниями. */
 export function ScreenMap({
@@ -40,7 +94,6 @@ export function ScreenMap({
   const [picked, setPicked] = useState<string | null>(null)
   const located = rows.filter(isLocated)
   const lost = rows.filter((s) => !isLocated(s))
-  const pins = projectPoints(located, ASPECT)
   const toggle = (id: string) => setPicked((p) => (p === id ? null : id))
 
   return (
@@ -52,47 +105,7 @@ export function ScreenMap({
       )}
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
         <section className="min-w-0">
-          <div className="relative aspect-[8/5] overflow-hidden border border-line bg-forest bg-blueprint bg-[length:32px_32px]">
-            {pins.length === 0 && (
-              <p className="absolute inset-0 flex items-center justify-center px-6 text-center text-sm text-white/80">
-                Координат нет, показывать нечего. Их добавляют в карточке экрана
-                на вкладке «Список».
-              </p>
-            )}
-            {pins.map((s) => {
-              const on = s.id === picked
-              return (
-                <button
-                  key={s.id}
-                  type="button"
-                  aria-pressed={on}
-                  aria-label={`${s.name}, ${SCREEN_STATE[s.state].label}`}
-                  onClick={() => toggle(s.id)}
-                  style={{ left: `${s.x}%`, top: `${s.y}%` }}
-                  className={cn(
-                    'group absolute flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center text-white hover:z-20 focus-visible:z-20 focus-ring',
-                    PIN[s.state],
-                    on ? 'z-10 ring-2 ring-white' : 'ring-1 ring-white/40',
-                  )}
-                >
-                  <Monitor size={16} aria-hidden="true" />
-                  {/* В правой половине подпись раскрывается влево. */}
-                  <span
-                    className={cn(
-                      'pointer-events-none absolute top-1/2 max-w-36 -translate-y-1/2 truncate bg-surface px-2 py-1 text-xs font-semibold text-ink shadow-lift',
-                      s.x > 50
-                        ? 'right-[calc(100%+6px)]'
-                        : 'left-[calc(100%+6px)]',
-                      !on &&
-                        'invisible group-hover:visible group-focus-visible:visible',
-                    )}
-                  >
-                    {s.name}
-                  </span>
-                </button>
-              )
-            })}
-          </div>
+          <ScreenPins rows={located} picked={picked} onPick={toggle} />
           <p className="mt-2 text-xs text-ink-muted">
             Схема по координатам экранов: север сверху, улиц на ней нет.
           </p>

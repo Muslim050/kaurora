@@ -47,6 +47,8 @@ function refresh() {
   revalidatePath('/calendar')
   revalidatePath('/orders')
   revalidatePath('/content')
+  revalidatePath('/overview')
+  revalidatePath('/analytics')
   revalidatePath('/screens')
 }
 

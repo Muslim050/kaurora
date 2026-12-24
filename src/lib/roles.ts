@@ -44,6 +44,7 @@ export const PERMISSIONS: {
   roles: readonly Role[]
   own?: readonly Role[]
 }[] = [
+  { label: 'Смотреть обзор и аналитику', roles: STAFF },
   { label: 'Смотреть экраны', roles: STAFF },
   { label: 'Добавлять и менять экраны', roles: EDITORS },
   { label: 'Смотреть ролики', roles: STAFF },

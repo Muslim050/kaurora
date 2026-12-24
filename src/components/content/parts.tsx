@@ -19,7 +19,7 @@ export function VideoThumb({
   video,
   className,
 }: {
-  video: VideoRow
+  video: Pick<VideoRow, 'name' | 'file'>
   className?: string
 }) {
   const ref = useRef<HTMLAnchorElement>(null)

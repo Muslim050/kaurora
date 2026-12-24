@@ -10,7 +10,11 @@ import { text, type FormState } from '@/lib/forms'
 import { EDITORS } from '@/lib/roles'
 import { isStale, isUuid, readVideo, screensError } from '@/lib/videos'
 
-const refresh = () => revalidatePath('/content')
+const refresh = () => {
+  revalidatePath('/content')
+  revalidatePath('/overview')
+  revalidatePath('/analytics')
+}
 
 const GONE = 'Ролик не найден — возможно, его удалили'
 

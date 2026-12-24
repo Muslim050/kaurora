@@ -1,10 +1,12 @@
 import {
+  BarChart3,
   BookOpen,
   Building2,
   CalendarDays,
   Clapperboard,
   ClipboardList,
   GitCompareArrows,
+  LayoutDashboard,
   MonitorPlay,
   Users,
   type LucideIcon,
@@ -26,6 +28,13 @@ export interface NavItem {
 
 export const NAV: NavItem[] = [
   {
+    href: '/overview',
+    label: 'Обзор',
+    description: 'Сеть экранов одним взглядом',
+    icon: LayoutDashboard,
+    roles: STAFF,
+  },
+  {
     href: '/screens',
     label: 'Экраны',
     description: 'LED-экраны сети: список, карта и связь',
@@ -37,6 +46,13 @@ export const NAV: NavItem[] = [
     label: 'Контент',
     description: 'Ролики брендов и экраны, на которых они идут',
     icon: Clapperboard,
+    roles: STAFF,
+  },
+  {
+    href: '/analytics',
+    label: 'Аналитика',
+    description: 'Показы и время работы по экранам',
+    icon: BarChart3,
     roles: STAFF,
   },
   {

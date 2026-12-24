@@ -7,7 +7,15 @@ import { cn } from '@/lib/cn'
 
 /**
  * Интерактивный area-график: ломаная, ровная полупрозрачная заливка, тултип.
- * data: number[], labels?: string[]
+ *
+ * @param {{
+ *   data?: number[],
+ *   labels?: string[],
+ *   height?: number,
+ *   color?: string,
+ *   formatValue?: (value: number) => import('react').ReactNode,
+ *   className?: string,
+ * }} props
  */
 export function AreaChart({
   data = [],

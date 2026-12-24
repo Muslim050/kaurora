@@ -16,6 +16,8 @@ const refresh = () => {
   revalidatePath('/screens')
   revalidatePath('/screens/map')
   revalidatePath('/content')
+  revalidatePath('/overview')
+  revalidatePath('/analytics')
 }
 
 export async function createScreen(

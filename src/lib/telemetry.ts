@@ -11,7 +11,7 @@ export interface Telemetry {
 }
 
 /** Число из строки, одинаковое при каждом вызове (FNV-1a). */
-function hash(value: string) {
+export function hash(value: string) {
   let h = 0x811c9dc5
   for (const ch of value) {
     h = Math.imul(h ^ ch.codePointAt(0)!, 0x01000193)
