@@ -48,7 +48,7 @@ export function LoginForm() {
             name="login"
             defaultValue={state.login}
             key={state.login}
-            placeholder="admin"
+            placeholder="Ваш логин"
             autoComplete="username"
             autoCapitalize="none"
             spellCheck={false}

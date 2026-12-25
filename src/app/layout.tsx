@@ -6,7 +6,7 @@ import './globals.css'
 export const metadata: Metadata = {
   title: { default: 'Kaurora', template: '%s · Kaurora' },
   description:
-    'Kaurora — рекламная платформа: кампании, договоры, оплаты и отчёты.',
+    'Kaurora — управление сетью LED-экранов: экраны, ролики, показы и отчёты.',
 }
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {

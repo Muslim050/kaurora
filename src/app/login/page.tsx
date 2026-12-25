@@ -15,14 +15,14 @@ export default function LoginPage() {
 
         <div className="relative flex items-center justify-between">
           <Logo size={44} />
-          <span className="eyebrow text-white/60">CRM Platform</span>
+          <span className="eyebrow text-white/60">Платформа управления</span>
         </div>
 
         <div className="relative my-10 max-w-[620px] animate-fade-up">
-          <p className="eyebrow text-lime-300">Рекламная платформа</p>
+          <p className="eyebrow text-lime-300">Сеть LED-экранов</p>
           <h2 className="mt-4 font-display text-[36px] font-extrabold leading-[1.08] tracking-[-0.035em] xl:text-[46px]">
-            Все публикации, договоры, оплаты и&nbsp;отчёты — в&nbsp;едином
-            кабинете Kaurora
+            Экраны, ролики, показы и&nbsp;отчёты — в&nbsp;едином кабинете
+            Kaurora
           </h2>
         </div>
 
@@ -47,7 +47,7 @@ export default function LoginPage() {
 
         <div className="eyebrow flex items-center justify-between border-t border-line px-6 py-4 text-ink-muted sm:px-12">
           <span>© Kaurora</span>
-          <span>CRM Platform</span>
+          <span>Платформа управления</span>
         </div>
       </section>
     </main>

@@ -14,18 +14,18 @@ interface Slot {
 const SLOTS: Slot[] = [
   {
     code: 'A1',
-    name: 'Кампании',
+    name: 'Экраны',
     area: 'col-[1/3] row-[1/3]',
     highlight: true,
   },
-  { code: 'A2', name: 'Публикации', area: 'col-[3/5] row-[1/2]' },
+  { code: 'A2', name: 'Обзор', area: 'col-[3/5] row-[1/2]' },
   { code: 'A3', area: 'col-[5/7] row-[1/2]' },
-  { code: 'B1', name: 'Договоры', area: 'col-[3/5] row-[2/4]' },
-  { code: 'B2', name: 'Оплаты', area: 'col-[5/7] row-[2/3]' },
-  { code: 'C1', name: 'Клиенты', area: 'col-[1/3] row-[3/4]' },
+  { code: 'B1', name: 'Контент', area: 'col-[3/5] row-[2/4]' },
+  { code: 'B2', name: 'Показы', area: 'col-[5/7] row-[2/3]' },
+  { code: 'C1', name: 'Карта', area: 'col-[1/3] row-[3/4]' },
   { code: 'C2', area: 'col-[5/6] row-[3/4]' },
   { code: 'C3', area: 'col-[6/7] row-[3/5]' },
-  { code: 'D1', name: 'Отчёты', area: 'col-[1/4] row-[4/5]' },
+  { code: 'D1', name: 'Аналитика', area: 'col-[1/4] row-[4/5]' },
   { code: 'D2', area: 'col-[4/6] row-[4/5]' },
 ]
 
