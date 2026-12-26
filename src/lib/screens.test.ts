@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import {
   cityOptions,
   formatCoordinates,
+  allOn,
   markAll,
   parseCoordinates,
   projectPoints,
@@ -10,7 +11,7 @@ import {
   sameCity,
   screenTotals,
 } from './screens'
-import { demoTelemetry } from './telemetry'
+import { demoTelemetry, screenLink } from './telemetry'
 
 const form = (over: Record<string, string> = {}) => {
   const fd = new FormData()
@@ -193,4 +194,44 @@ test('демо-связь: обрыв не сдвигается от обнов�
     demoTelemetry('DEV-0008', new Date(`2026-12-24T${time}+05:00`)).lastSeen
   assert.deepEqual(at('14:00:00'), at('18:30:00'))
   assert.ok(at('00:30:00') < new Date('2026-12-24T00:00:00+05:00'))
+})
+
+test('питание: не переключали — прежняя демо-связь, 6 и 5', () => {
+  const now = new Date('2026-12-24T10:00:00Z')
+  const codes = Array.from(
+    { length: 11 },
+    (_, i) => `DEV-${String(i + 1).padStart(4, '0')}`,
+  )
+  const links = codes.map((c) => screenLink(c, { on: null, at: null }, now))
+  assert.deepEqual(
+    links,
+    codes.map((c) => demoTelemetry(c, now)),
+  )
+  assert.equal(links.filter((l) => l.online).length, 6)
+})
+
+test('питание: переключатель важнее демо-связи', () => {
+  const at = new Date('2026-12-24T09:00:00Z')
+  const now = new Date('2026-12-24T10:00:00Z')
+  // DEV-0001 по демо онлайн, DEV-0007 — офлайн.
+  const off = screenLink('DEV-0001', { on: false, at }, now)
+  assert.deepEqual(off, { online: false, lastSeen: at })
+  const later = new Date('2026-12-25T10:00:00Z')
+  // Время выключения не бежит вместе с часами.
+  assert.deepEqual(screenLink('DEV-0001', { on: false, at }, later), off)
+
+  const on = screenLink('DEV-0007', { on: true, at }, now)
+  assert.equal(on.online, true)
+  assert.ok(on.lastSeen <= now && now.getTime() - on.lastSeen.getTime() < 60e3)
+  // Только что включили — связь не раньше самого включения.
+  assert.deepEqual(screenLink('DEV-0007', { on: true, at }, at).lastSeen, at)
+})
+
+test('общий переключатель включён, только когда включены все выбранные', () => {
+  const rows = (...states: ('online' | 'offline')[]) =>
+    states.map((state) => ({ state }))
+  assert.equal(allOn(rows('online', 'online')), true)
+  assert.equal(allOn(rows('online', 'offline')), false)
+  assert.equal(allOn(rows('offline')), false)
+  assert.equal(allOn([]), false)
 })

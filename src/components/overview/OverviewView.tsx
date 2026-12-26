@@ -22,6 +22,7 @@ import {
   Monitor,
   MonitorCheck,
   MonitorX,
+  Power,
   Server,
   SquarePlay,
   type LucideIcon,
@@ -72,6 +73,7 @@ const EVENT_ICON: Record<EventKind, { icon: LucideIcon; tone: string }> = {
   video: { icon: CloudUpload, tone: 'text-success' },
   live: { icon: Megaphone, tone: 'text-indigo-500' },
   offline: { icon: MonitorX, tone: 'text-danger' },
+  off: { icon: Power, tone: 'text-ink-soft' },
 }
 
 export function OverviewView({
@@ -166,7 +168,7 @@ export function OverviewView({
                     <span>
                       Предупреждений: {alerts}
                       <span className="block text-xs font-normal text-ink-soft">
-                        без связи {offline}, сбоев публикации {deploy.failed}
+                        офлайн {offline}, сбоев публикации {deploy.failed}
                       </span>
                     </span>
                     <ChevronRight size={15} aria-hidden="true" />

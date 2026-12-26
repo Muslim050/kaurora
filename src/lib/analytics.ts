@@ -17,6 +17,8 @@ export interface NetScreen {
   address: string
   state: ScreenState
   lastSeen: Date | null
+  /** Выключен из кабинета, а не потерял связь сам. */
+  poweredOff?: boolean
 }
 
 export interface NetVideo {

@@ -4,14 +4,16 @@ import type { ScreenRow } from '@/lib/data/screens'
 import {
   PickAll,
   PickScreen,
+  PowerSwitch,
   ScreenMenu,
   StateBadge,
   lastSeen,
   place,
+  type PowerProps,
   type ScreenActionHandlers,
 } from './parts'
 
-export interface ScreenListProps extends ScreenActionHandlers {
+export interface ScreenListProps extends ScreenActionHandlers, PowerProps {
   /** Строки страницы. */
   rows: ScreenRow[]
   /** Все найденные — для «Отметить все». */
@@ -29,10 +31,12 @@ export function ScreenTable({
   found,
   picked,
   onPick,
+  switching,
+  onPower,
   ...actions
 }: ScreenListProps) {
   return (
-    <Table className="min-w-[900px]">
+    <Table className="min-w-[980px]">
       <thead>
         <tr>
           {onPick && (
@@ -41,6 +45,7 @@ export function ScreenTable({
             </Th>
           )}
           <Th>Экран / ID</Th>
+          <Th>Питание</Th>
           <Th>Локация</Th>
           <Th>Статус</Th>
           <Th>Разрешение</Th>
@@ -76,6 +81,9 @@ export function ScreenTable({
                   <span className="text-xs text-ink-muted tnum">{s.code}</span>
                 </span>
               </span>
+            </Td>
+            <Td className={cell}>
+              <PowerSwitch screen={s} switching={switching} onPower={onPower} />
             </Td>
             <Td className={`${cell} min-w-[200px] max-w-[300px]`}>
               <span className="flex items-center gap-2 [overflow-wrap:anywhere]">

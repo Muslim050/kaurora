@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Clapperboard, MapPin, Pencil } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
 import { RowMenu } from '@/components/ui/RowMenu'
+import { Switch } from '@/components/ui/Switch'
 import { SCREEN_STATE, type ScreenState } from '@/lib/screens'
 import { cn } from '@/lib/cn'
 import type { ScreenRow } from '@/lib/data/screens'
@@ -50,6 +51,30 @@ export function PickScreen({
         onChange={(e) => onPick(screen.id, e.target.checked)}
       />
     </label>
+  )
+}
+
+export interface PowerProps {
+  /** Экраны, у которых питание сейчас переключается. */
+  switching?: ReadonlySet<string>
+  /** Нет — переключать роли не положено, видно только положение. */
+  onPower?: (id: string, on: boolean) => void
+}
+
+/** Питание экрана: положение совпадает со статусом «Онлайн». */
+export function PowerSwitch({
+  screen,
+  switching,
+  onPower,
+}: { screen: ScreenRow } & PowerProps) {
+  return (
+    <Switch
+      label={`Питание: ${screen.name}`}
+      checked={screen.state === 'online'}
+      disabled={!onPower || screen.state === 'disabled'}
+      busy={switching?.has(screen.id)}
+      onChange={(on) => onPower?.(screen.id, on)}
+    />
   )
 }
 

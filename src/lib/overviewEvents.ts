@@ -1,6 +1,6 @@
 import type { NetScreen } from './analytics'
 
-export type EventKind = 'video' | 'live' | 'offline'
+export type EventKind = 'video' | 'live' | 'offline' | 'off'
 
 export interface NetworkEvent {
   id: string
@@ -11,11 +11,16 @@ export interface NetworkEvent {
 
 export const EVENT_KIND: Record<
   EventKind,
-  { title: string; status: string; tone: 'success' | 'danger' | 'indigo' }
+  {
+    title: string
+    status: string
+    tone: 'success' | 'danger' | 'indigo' | 'muted'
+  }
 > = {
   video: { title: 'Ролик добавлен', status: 'Выполнено', tone: 'success' },
   live: { title: 'Ролик вышел в эфир', status: 'Активен', tone: 'indigo' },
   offline: { title: 'Экран без связи', status: 'Внимание', tone: 'danger' },
+  off: { title: 'Экран выключен', status: 'Выключен', tone: 'muted' },
 }
 
 /** Последние события сети: новые ролики, выход в эфир, потеря связи. */
@@ -59,7 +64,7 @@ export function recentEvents(
         ? [
             {
               id: s.id,
-              kind: 'offline' as const,
+              kind: s.poweredOff ? ('off' as const) : ('offline' as const),
               details: [s.name, s.city].filter(Boolean).join(', '),
               at: s.lastSeen,
             },

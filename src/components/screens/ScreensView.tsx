@@ -1,15 +1,18 @@
 'use client'
 
-import { useRef, useState, useTransition } from 'react'
+import { useOptimistic, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { MonitorPlay, RefreshCw } from 'lucide-react'
+import { setScreensPower } from '@/app/actions/screens'
 import { ListSearch, matches } from '@/components/advertisers/ListSearch'
 import type { BrandOption } from '@/components/content/VideoFields'
 import { NewVideoDrawer } from '@/components/content/VideoForm'
 import { Pager } from '@/components/orders/Pager'
 import { Button } from '@/components/ui/Button'
+import { useConfirm } from '@/components/ui/Confirm'
 import { ListOrGrid, ViewSwitch } from '@/components/ui/ListOrGrid'
 import { SelectField } from '@/components/ui/SelectField'
+import { useToast } from '@/components/ui/Toast'
 import { cn } from '@/lib/cn'
 import type { ScreenRow } from '@/lib/data/screens'
 import { paginate } from '@/lib/paginate'
@@ -18,10 +21,13 @@ import { ALL, CityFilter } from './CityFilter'
 import { EditScreenDrawer } from './ScreenForm'
 import { ScreenGrid } from './ScreenGrid'
 import { ScreenTable } from './ScreenTable'
+import { BulkPower } from './BulkPower'
+import { PickAll } from './parts'
+import { useStoredFlag } from '@/lib/useStoredFlag'
 
 /** Экраны списком или карточками: поиск, фильтры, отметки, правка, ролик. */
 export function ScreensView({
-  rows,
+  rows: saved,
   cities,
   brands,
   canEdit,
@@ -36,6 +42,22 @@ export function ScreensView({
   status?: string
 }) {
   const router = useRouter()
+  const toast = useToast()
+  const confirm = useConfirm()
+  const [asGrid] = useStoredFlag('screens-grid')
+  // Ползунок и статус меняются сразу; откажет сервер — вернутся сами.
+  const [, startPower] = useTransition()
+  const [{ rows, switching }, showPower] = useOptimistic(
+    { rows: saved, switching: new Set<string>() },
+    (now, { ids, on }: { ids: string[]; on: boolean }) => ({
+      rows: now.rows.map((s) =>
+        ids.includes(s.id)
+          ? { ...s, state: on ? ('online' as const) : ('offline' as const) }
+          : s,
+      ),
+      switching: new Set([...now.switching, ...ids]),
+    }),
+  )
   const [refreshing, startRefresh] = useTransition()
   const [query, setQuery] = useState('')
   const [state, setState] = useState(status)
@@ -75,6 +97,41 @@ export function ScreensView({
     setAdding((a) => ({ open: true, round: a.round + 1, ids, forMarked }))
   const publishButton = useRef<HTMLButtonElement>(null)
 
+  const switchPower = (ids: string[], on: boolean) => {
+    // Экран, который уже переключается, ждёт своего ответа.
+    const free = ids.filter((id) => !switching.has(id))
+    if (!free.length) return
+    startPower(async () => {
+      showPower({ ids: free, on })
+      try {
+        const result = await setScreensPower(free, on)
+        if (result.ok) toast.success(result.message ?? 'Питание переключено')
+        else toast.error(result.error ?? 'Не удалось переключить питание')
+      } catch {
+        toast.error('Не удалось переключить питание. Попробуйте ещё раз.')
+      }
+      // Под фильтром по статусу строка исчезла вместе с ползунком.
+      if (state !== ALL && document.activeElement === document.body) {
+        publishButton.current?.focus({ preventScroll: true })
+      }
+    })
+  }
+  const switchPicked = async (on: boolean) => {
+    const ids = rows
+      .filter((s) => picked.includes(s.id) && (s.state === 'online') !== on)
+      .map((s) => s.id)
+    if (!ids.length) return
+    if (!on) {
+      const agreed = await confirm({
+        title: `Выключить экраны: ${ids.length}?`,
+        body: 'Экраны станут офлайн, реклама на них остановится. Включить обратно можно в любой момент.',
+        confirmText: 'Выключить',
+      })
+      if (!agreed) return
+    }
+    switchPower(ids, on)
+  }
+
   const inFilters = rows.filter(
     (s) =>
       (state === ALL || s.state === state) &&
@@ -88,7 +145,9 @@ export function ScreensView({
     rows: shown.rows,
     found,
     picked,
+    switching,
     ...(canEdit && {
+      onPower: (id: string, on: boolean) => switchPower([id], on),
       onEdit: (id: string) =>
         setEditing((e) => ({ id, open: true, round: e.round + 1 })),
       onAddVideo: (id: string) => addVideo([id], false),
@@ -162,9 +221,18 @@ export function ScreensView({
           />
           {refreshing ? 'Обновляем…' : 'Обновить'}
         </Button>
+        {canEdit && asGrid && (
+          <PickAll
+            rows={found}
+            picked={picked}
+            onPickAll={(ids, on) => setMarked((m) => markAll(m, ids, on))}
+          >
+            Отметить все
+          </PickAll>
+        )}
         {canEdit && (
           <p role="status" className="text-[13px] text-ink-soft tnum">
-            {picked.length > 0 && `Отмечено: ${picked.length}`}
+            {picked.length > 0 && `Выбрано: ${picked.length}`}
           </p>
         )}
         {picked.length > 0 && (
@@ -180,23 +248,32 @@ export function ScreensView({
             Снять отметки
           </button>
         )}
-        <p className="ml-auto flex items-center gap-4 text-[13px] text-ink-soft">
-          <span className="hidden sm:inline">Статус:</span>
-          <span className="flex items-center gap-2">
-            <span
-              className="h-2.5 w-2.5 rounded-full bg-success"
-              aria-hidden="true"
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3 lg:ml-auto">
+          {canEdit && (
+            <BulkPower
+              rows={rows.filter((s) => picked.includes(s.id))}
+              busy={picked.some((id) => switching.has(id))}
+              onSwitch={(on) => void switchPicked(on)}
             />
-            {SCREEN_STATE.online.label}
-          </span>
-          <span className="flex items-center gap-2">
-            <span
-              className="h-2.5 w-2.5 rounded-full bg-danger"
-              aria-hidden="true"
-            />
-            {SCREEN_STATE.offline.label}
-          </span>
-        </p>
+          )}
+          <p className="flex items-center gap-4 text-[13px] text-ink-soft">
+            <span className="hidden sm:inline">Статус:</span>
+            <span className="flex items-center gap-2">
+              <span
+                className="h-2.5 w-2.5 rounded-full bg-success"
+                aria-hidden="true"
+              />
+              {SCREEN_STATE.online.label}
+            </span>
+            <span className="flex items-center gap-2">
+              <span
+                className="h-2.5 w-2.5 rounded-full bg-danger"
+                aria-hidden="true"
+              />
+              {SCREEN_STATE.offline.label}
+            </span>
+          </p>
+        </div>
       </div>
 
       {found.length > 0 && (

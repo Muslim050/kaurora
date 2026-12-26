@@ -29,7 +29,7 @@ export function ScreensPage({
     <>
       <PageHeader
         title="Экраны"
-        badge={<DemoBadge what="статус и связь" />}
+        badge={<DemoBadge what="статус, связь и питание" />}
         subtitle="LED-экраны сети: где стоят, на связи ли и какое у них разрешение."
       >
         <Link

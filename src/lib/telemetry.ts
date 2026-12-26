@@ -47,3 +47,22 @@ function lastTimeOf(time: number, now: Date) {
   const at = Math.floor(now.getTime() / DAY) * DAY + time
   return at <= now.getTime() ? at : at - DAY
 }
+
+/**
+ * Связь с учётом питания: переключатель в кабинете важнее демо-расчёта.
+ * На само устройство команда не уходит — API облака управления нет.
+ */
+export function screenLink(
+  code: string,
+  power: { on: boolean | null; at: Date | null },
+  now: Date,
+): Telemetry {
+  if (power.on === null || !power.at) return demoTelemetry(code, now)
+  // Выключенный в последний раз был на связи в момент выключения.
+  if (!power.on) return { online: false, lastSeen: power.at }
+  const seen = now.getTime() - (hash(code) % 50) * 1000
+  return {
+    online: true,
+    lastSeen: new Date(Math.max(seen, power.at.getTime())),
+  }
+}

@@ -47,6 +47,7 @@ export const PERMISSIONS: {
   { label: 'Смотреть обзор и аналитику', roles: STAFF },
   { label: 'Смотреть экраны', roles: STAFF },
   { label: 'Добавлять и менять экраны', roles: EDITORS },
+  { label: 'Включать и выключать экраны', roles: EDITORS },
   { label: 'Смотреть ролики', roles: STAFF },
   { label: 'Добавлять, менять и удалять ролики', roles: EDITORS },
   { label: 'Смотреть календарь и заказы', roles: STAFF, own: ['advertiser'] },

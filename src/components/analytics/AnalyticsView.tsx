@@ -390,7 +390,7 @@ function Details({
           ) : (
             <p className="flex aspect-video items-center justify-center rounded-lg bg-hatch px-4 text-center text-sm text-ink-muted">
               {r.state === 'offline'
-                ? 'Экран без связи'
+                ? 'Экран офлайн'
                 : r.lines.length
                   ? 'Показы за прошедший день'
                   : 'Роликов в эфире нет'}

@@ -244,3 +244,14 @@ test('минуты роликов складываются в минуты ит�
   assert.deepEqual(wholeMinutes([59]), [0])
   assert.deepEqual(wholeMinutes([120, 60]), [120, 60])
 })
+
+test('события: выключенный вручную экран — не «без связи»', () => {
+  const at = new Date('2026-12-24T09:00:00Z')
+  const off = screen(1, { state: 'offline', lastSeen: at, poweredOff: true })
+  const [event] = recentEvents([off], [], today)
+  assert.deepEqual([event.kind, event.at], ['off', at])
+  assert.equal(
+    recentEvents([{ ...off, poweredOff: false }], [], today)[0].kind,
+    'offline',
+  )
+})

@@ -305,10 +305,17 @@ export const screens = pgTable(
     height: integer('height').notNull(),
     firmware: text('firmware').notNull().default(''),
     isActive: boolean('is_active').notNull().default(true),
+    /** Питание, выставленное в кабинете. null — не трогали, берём демо-связь. */
+    powerOn: boolean('power_on'),
+    powerAt: timestamp('power_at', { withTimezone: true }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
   (t) => [
+    check(
+      'screens_power_check',
+      sql`(${t.powerOn} is null) = (${t.powerAt} is null)`,
+    ),
     check('screens_size_check', sql`${t.width} > 0 and ${t.height} > 0`),
     check(
       'screens_location_check',

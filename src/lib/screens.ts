@@ -161,3 +161,7 @@ export const markAll = (marked: string[], ids: string[], on: boolean) =>
   on
     ? [...new Set([...marked, ...ids])]
     : marked.filter((id) => !ids.includes(id))
+
+/** Положение общего переключателя: включён, если включены все выбранные. */
+export const allOn = (rows: { state: ScreenState }[]) =>
+  rows.length > 0 && rows.every((r) => r.state === 'online')
