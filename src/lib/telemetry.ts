@@ -66,3 +66,16 @@ export function screenLink(
     lastSeen: new Date(Math.max(seen, power.at.getTime())),
   }
 }
+
+/** Кого переключать: кто уже в нужном положении, того не трогаем. */
+export const toSwitch = <
+  T extends { code: string; powerOn: boolean | null; powerAt: Date | null },
+>(
+  rows: T[],
+  on: boolean,
+  now: Date,
+): T[] =>
+  rows.filter(
+    (s) =>
+      screenLink(s.code, { on: s.powerOn, at: s.powerAt }, now).online !== on,
+  )

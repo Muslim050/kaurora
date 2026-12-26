@@ -11,7 +11,7 @@ import {
   sameCity,
   screenTotals,
 } from './screens'
-import { demoTelemetry, screenLink } from './telemetry'
+import { demoTelemetry, screenLink, toSwitch } from './telemetry'
 
 const form = (over: Record<string, string> = {}) => {
   const fd = new FormData()
@@ -234,4 +234,23 @@ test('общий переключатель включён, только ког�
   assert.equal(allOn(rows('online', 'offline')), false)
   assert.equal(allOn(rows('offline')), false)
   assert.equal(allOn([]), false)
+})
+
+test('питание: уже стоящие в нужном положении не переключаются', () => {
+  const now = new Date('2026-12-24T10:00:00Z')
+  const row = (code: string, powerOn: boolean | null) => ({
+    code,
+    powerOn,
+    powerAt: powerOn === null ? null : now,
+  })
+  // По демо 0001 онлайн, 0007 офлайн; 0002 выключили, 0008 включили.
+  const rows = [
+    row('DEV-0001', null),
+    row('DEV-0002', false),
+    row('DEV-0007', null),
+    row('DEV-0008', true),
+  ]
+  const codes = (on: boolean) => toSwitch(rows, on, now).map((s) => s.code)
+  assert.deepEqual(codes(false), ['DEV-0001', 'DEV-0008'])
+  assert.deepEqual(codes(true), ['DEV-0002', 'DEV-0007'])
 })

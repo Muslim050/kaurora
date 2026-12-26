@@ -8,7 +8,7 @@ import { requireRole } from '@/lib/auth'
 import { isUniqueViolation, text, type FormState } from '@/lib/forms'
 import { EDITORS } from '@/lib/roles'
 import { readScreen } from '@/lib/screens'
-import { screenLink } from '@/lib/telemetry'
+import { toSwitch } from '@/lib/telemetry'
 import { isUuid } from '@/lib/videos'
 
 const TAKEN = { errors: { code: 'Экран с таким ID уже есть' } }
@@ -92,10 +92,7 @@ export async function setScreensPower(
   }
 
   const now = new Date()
-  const changed = rows.filter(
-    (s) =>
-      screenLink(s.code, { on: s.powerOn, at: s.powerAt }, now).online !== on,
-  )
+  const changed = toSwitch(rows, on, now)
   if (changed.length) {
     await db
       .update(screens)

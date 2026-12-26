@@ -65,7 +65,7 @@ const PLAYS: Record<Period, string> = {
 const NETWORK: Record<NetworkState, { label: string; tone: string }> = {
   ok: { label: 'Работает', tone: 'text-success' },
   partial: { label: 'Сбои', tone: 'text-warning' },
-  down: { label: 'Нет связи', tone: 'text-danger' },
+  down: { label: 'Экраны офлайн', tone: 'text-danger' },
   empty: { label: 'Экранов нет', tone: 'text-ink-muted' },
 }
 

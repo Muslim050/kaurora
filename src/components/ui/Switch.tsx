@@ -25,7 +25,7 @@ export function Switch({
     // попасть пальцем было легко.
     <label
       className={cn(
-        'relative -my-1.5 inline-flex shrink-0 py-1.5',
+        'relative -my-1.5 inline-flex shrink-0 py-1.5 align-middle',
         disabled ? 'cursor-not-allowed opacity-45' : 'cursor-pointer',
         busy && 'cursor-progress',
       )}

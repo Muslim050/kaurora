@@ -22,6 +22,8 @@ const ConfirmCtx = createContext(null)
 
 export function ConfirmProvider({ children }) {
   const [state, setState] = useState(null)
+  // Отдельно от текста: пока окно гаснет, вопрос в нём остаётся прежним.
+  const [open, setOpen] = useState(false)
   const resolver = useRef(null)
 
   const confirm = useCallback(
@@ -34,6 +36,7 @@ export function ConfirmProvider({ children }) {
           tone: 'danger',
           ...opts,
         })
+        setOpen(true)
       }),
     [],
   )
@@ -41,14 +44,14 @@ export function ConfirmProvider({ children }) {
   const close = (value) => {
     resolver.current?.(value)
     resolver.current = null
-    setState(null)
+    setOpen(false)
   }
 
   return (
     <ConfirmCtx.Provider value={confirm}>
       {children}
       <Modal
-        open={!!state}
+        open={open}
         onClose={() => close(false)}
         title={state?.title}
         description={state?.description}

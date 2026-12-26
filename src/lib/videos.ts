@@ -158,7 +158,7 @@ export const VIDEO_STATE: Record<
 > = {
   live: { label: 'В эфире', tone: 'success' },
   planned: { label: 'Запланирован', tone: 'warning' },
-  offline: { label: 'Нет связи', tone: 'danger' },
+  offline: { label: 'Экраны офлайн', tone: 'danger' },
 }
 
 /** Идёт ли ролик: дата наступила и хотя бы один его экран на связи. */

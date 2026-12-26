@@ -1,6 +1,12 @@
 'use client'
 
-import { useOptimistic, useRef, useState, useTransition } from 'react'
+import {
+  useEffect,
+  useOptimistic,
+  useRef,
+  useState,
+  useTransition,
+} from 'react'
 import { useRouter } from 'next/navigation'
 import { MonitorPlay, RefreshCw } from 'lucide-react'
 import { setScreensPower } from '@/app/actions/screens'
@@ -97,22 +103,29 @@ export function ScreensView({
     setAdding((a) => ({ open: true, round: a.round + 1, ids, forMarked }))
   const publishButton = useRef<HTMLButtonElement>(null)
 
+  // Под фильтром по статусу строка уходит вместе с ползунком, когда ответил
+  // сервер, — фокус не должен пропасть с ней.
+  const powered = useRef(false)
+  useEffect(() => {
+    if (powered.current && document.activeElement === document.body) {
+      publishButton.current?.focus({ preventScroll: true })
+    }
+    powered.current = false
+  }, [saved])
+
   const switchPower = (ids: string[], on: boolean) => {
     // Экран, который уже переключается, ждёт своего ответа.
     const free = ids.filter((id) => !switching.has(id))
     if (!free.length) return
     startPower(async () => {
       showPower({ ids: free, on })
+      powered.current = true
       try {
         const result = await setScreensPower(free, on)
         if (result.ok) toast.success(result.message ?? 'Питание переключено')
         else toast.error(result.error ?? 'Не удалось переключить питание')
       } catch {
         toast.error('Не удалось переключить питание. Попробуйте ещё раз.')
-      }
-      // Под фильтром по статусу строка исчезла вместе с ползунком.
-      if (state !== ALL && document.activeElement === document.body) {
-        publishButton.current?.focus({ preventScroll: true })
       }
     })
   }
@@ -132,9 +145,12 @@ export function ScreensView({
     switchPower(ids, on)
   }
 
+  // Место в списке — по ответу сервера, а не сразу: иначе под фильтром на место
+  // строки встала бы соседняя и второй клик выключил бы её.
+  const known = new Map(saved.map((s) => [s.id, s.state]))
   const inFilters = rows.filter(
     (s) =>
-      (state === ALL || s.state === state) &&
+      (state === ALL || known.get(s.id) === state) &&
       (city === ALL || sameCity(s.city, city)),
   )
   const found = inFilters.filter((s) =>
